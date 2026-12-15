@@ -436,8 +436,9 @@
     <div class="modelo-card">
       <div class="modelo-ttl" style="font-size:1.1rem;">¿Qué incluye tu mensualidad?</div>
       <div class="modelo-body" style="margin-bottom:0;">
-        · Reporte semanal, cada lunes, con los precios de entrada de tu semana.<br><br>
-        · 2 videollamadas al mes, máx. 30 min, para dudas y revisión.<br><br>
+        · Reporte semanal, cada lunes, con los precios de entrada de tu semana y tu hoja de órdenes.<br><br>
+        · <b style="color:var(--forest);">Reporte mensual de avance:</b> cómo va tu portafolio, una proyección estilo calculadora de interés compuesto a 5 años (manteniendo tu aportación y tu ritmo de rendimiento actual, con el contraste de cuánto sería si tu aportación sube) y recomendaciones para el mes siguiente. <span style="font-style:italic;">Proyecciones ilustrativas, sin garantizar rendimientos.</span><br><br>
+        · <b style="color:var(--forest);">Acompañamiento para que aprendas a invertir por tu cuenta:</b> no solo te digo qué comprar — te acompaño a entender cómo se compran y se venden las acciones, cómo leer tus puntos de entrada y qué está haciendo tu dinero, con sesiones de 45 minutos a 1 hora.<br><br>
         · Dudas por WhatsApp, con respuesta de 11:00 a 18:00.<br><br>
         · <b style="color:var(--forest);">Extra opcional</b> — Sesión acompañada de ejecución ($325): 30 min, de lunes a viernes, inicio entre 11:00 y 14:00, sujeto a disponibilidad. Compartes tu pantalla y programamos juntos tus puntos de entrada.
       </div>
@@ -452,7 +453,7 @@
           <tr><th>Nivel</th><th>Aportación semanal</th><th>Aportación mensual</th><th>Mensualidad</th><th>Bono de éxito</th></tr>
         </thead>
         <tbody>
-          <tr id="tier-iniciacion"><td>🌱 Iniciación</td><td>$300 – $625</td><td>$1,200 – $2,500</td><td>$499/mes</td><td>12%</td></tr>
+          <tr id="tier-iniciacion"><td>🌱 Iniciación</td><td>$500 – $624</td><td>$2,000 – $2,499</td><td>$499/mes</td><td>12%</td></tr>
           <tr id="tier-basico"><td>📈 Básico</td><td>$626 – $1,249</td><td>$2,504 – $4,996</td><td>$699/mes</td><td>11%</td></tr>
           <tr id="tier-crecimiento"><td>🚀 Crecimiento</td><td>$1,250 – $2,499</td><td>$5,000 – $9,996</td><td>$999/mes</td><td>10%</td></tr>
           <tr id="tier-avanzado"><td>🔥 Avanzado</td><td>$2,500 – $4,999</td><td>$10,000 – $19,996</td><td>$1,499/mes</td><td>8%</td></tr>
@@ -468,6 +469,18 @@
       <input type="text" id="presupuestoNombre" class="presupuesto-input" placeholder="Nombre del interesado">
       <button class="presupuesto-btn" id="generarPresupuestoBtn" type="button">📲 Generar imagen de presupuesto</button>
       <div class="presupuesto-hint">Usa el número de la calculadora de arriba ✦</div>
+    </div>
+  </div>
+
+  <div id="planSemilla" style="max-width:820px;margin:28px auto 0;background:var(--cream);border:1.5px dashed var(--sage);border-radius:16px;padding:32px;" class="reveal">
+    <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.03em;color:var(--forest);margin-bottom:10px;">🌱 Plan Semilla — para quien está empezando</h3>
+    <p style="font-family:'Instrument Serif',serif;font-style:italic;font-size:1.02rem;color:var(--sage);margin-bottom:16px;line-height:1.7;">¿Todavía no llegas a los $500 semanales? Empieza con el Plan Semilla: tu diagnóstico y tu plan inicial, aportas a tu ritmo y me consultas cuando lo necesites. Cuando tu aportación crezca, pasas a Gestión.</p>
+    <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--mid);line-height:1.9;">
+      · Pagas tu <b style="color:var(--forest);">Diagnóstico + Plan Inicial ($1,499, pago único)</b> — la misma entrada que todos los clientes.<br><br>
+      · Recibes tu plan personalizado y aportas a tu propio ritmo, <b style="color:var(--forest);">sin mensualidad de gestión.</b><br><br>
+      · Recibes tu <b style="color:var(--forest);">mini reporte mensual</b> de avance — simple, sin la proyección de interés compuesto de Gestión.<br><br>
+      · Cuando necesitas ayuda, agendas una <b style="color:var(--forest);">asesoría individual ($325, ~30 min)</b> — mismo formato que la sesión acompañada de ejecución.<br><br>
+      · En cuanto tu aportación llegue a $500 a la semana ($2,000 al mes), pasas a Gestión de Portafolio en el nivel Iniciación.
     </div>
   </div>
 
@@ -718,7 +731,7 @@
     var mode = 'mensual';
 
     var TIERS = [
-      { min: 300,  max: 625,      fee: 499,  key: 'iniciacion',  label: '🌱 Iniciación' },
+      { min: 500,  max: 624,      fee: 499,  key: 'iniciacion',  label: '🌱 Iniciación' },
       { min: 626,  max: 1249,     fee: 699,  key: 'basico',      label: '📈 Básico' },
       { min: 1250, max: 2499,     fee: 999,  key: 'crecimiento', label: '🚀 Crecimiento' },
       { min: 2500, max: 4999,     fee: 1499, key: 'avanzado',    label: '🔥 Avanzado' },
@@ -739,7 +752,7 @@
       if (raw <= 0) { result.innerHTML = ''; highlightTier(null); window.__sfPortafolioCalc = null; return; }
       var semanal = mode === 'mensual' ? raw / 4 : raw;
       if (semanal < TIERS[0].min) {
-        result.innerHTML = '<div class="calc-note">El acompañamiento inicia a partir de $300/semana (~$1,200/mes).</div>';
+        result.innerHTML = '<div class="calc-note">Con menos de $500/semana (~$2,000/mes) no alcanzas el mínimo de Gestión de Portafolio — conoce el <a href="#planSemilla" style="color:var(--forest);font-weight:600;">Plan Semilla</a>, pensado justo para este caso.</div>';
         highlightTier(null);
         window.__sfPortafolioCalc = null;
         return;

@@ -254,8 +254,8 @@
       <table>
         <thead><tr><th>Categoría</th><th>Aportación semanal</th><th>Mensualidad</th><th>Presentación</th></tr></thead>
         <tbody id="tbody-mensual">
-          <tr data-key="capital-bajo"><td>Capital Bajo</td><td>Menos de $300</td><td>No aplica</td><td>$399</td></tr>
-          <tr data-key="iniciacion"><td>Iniciación</td><td>$300 – $649</td><td>$499</td><td>$500</td></tr>
+          <tr data-key="capital-bajo"><td>Capital Bajo (Plan Semilla)</td><td>Menos de $500</td><td>No aplica</td><td>$399</td></tr>
+          <tr data-key="iniciacion"><td>Iniciación</td><td>$500 – $649</td><td>$499</td><td>$500</td></tr>
           <tr data-key="basico"><td>Básico</td><td>$650 – $1,249</td><td>$699</td><td>$500</td></tr>
           <tr data-key="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>$999</td><td>$650</td></tr>
           <tr data-key="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>$1,499</td><td>$899</td></tr>
@@ -394,8 +394,8 @@
   };
 
   const planesMensual = [
-    { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:299,    mensual:null,  presentacion:399  },
-    { key:'iniciacion',   label:'Iniciación',    minSem:300,  maxSem:649,    mensual:499,   presentacion:500  },
+    { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:499,    mensual:null,  presentacion:399  },
+    { key:'iniciacion',   label:'Iniciación',    minSem:500,  maxSem:649,    mensual:499,   presentacion:500  },
     { key:'basico',       label:'Básico',        minSem:650,  maxSem:1249,   mensual:699,   presentacion:500  },
     { key:'crecimiento',  label:'Crecimiento',   minSem:1250, maxSem:2499,   mensual:999,   presentacion:650  },
     { key:'avanzado',     label:'Avanzado',      minSem:2500, maxSem:4999,   mensual:1499,  presentacion:899  },
@@ -543,12 +543,12 @@
 
     if (plan.key === 'capital-bajo') {
       el.innerHTML = `<div class="no-califica"><p>
-        <strong>No califica para servicio mensual.</strong><br>
         Aportación equiv.: ${fmt(Math.round(semEq))}/sem · ${fmt(Math.round(totalMes))}/mes<br><br>
-        Ofrece la <strong>Presentación Inicial por $399 MXN</strong>.
+        Con ${fmt(Math.round(semEq))} a la semana <strong>sí se puede trabajar</strong>, pero sería con el <strong>Plan Semilla</strong> — hay que platicarlo directamente para ver el caso.<br><br>
+        Lo recomendable para entrar a Gestión de Portafolio es aportar desde <strong>$500 a la semana</strong>.
       </p></div>`;
       el.classList.remove('hidden');
-      estadoMensual = { califica: false, semEq, totalMes };
+      estadoMensual = { califica: false, semEq, totalMes, planSemilla: true };
       return;
     }
 

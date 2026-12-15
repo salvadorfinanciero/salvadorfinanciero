@@ -164,7 +164,7 @@
         <label>Plan / Categoría inicial <span class="req">*</span></label>
         <select id="plan" onchange="autoMensual()">
           <option value="">— Selecciona —</option>
-          <option value="Iniciación|499|12">Iniciación · $1,200–$2,500/mes → $499/mes · bono 12%</option>
+          <option value="Iniciación|499|12">Iniciación · $2,000–$2,499/mes → $499/mes · bono 12%</option>
           <option value="Básico|699|11">Básico · $2,504–$4,996/mes → $699/mes · bono 11%</option>
           <option value="Crecimiento|999|10">Crecimiento · $5,000–$9,996/mes → $999/mes · bono 10%</option>
           <option value="Avanzado|1499|8">Avanzado · $10,000–$19,996/mes → $1,499/mes · bono 8%</option>
@@ -388,10 +388,10 @@
 <p>Adicionalmente, la mensualidad incluye de forma continua:</p>
 <ul>
   <li>Reporte semanal, cada lunes, con los precios de entrada de la semana para el plan del Inversionista.</li>
-  <li>Hasta dos (2) videollamadas al mes, de un máximo de 30 minutos cada una, para dudas y revisión del plan.</li>
+  <li>Reporte mensual de avance, con el estado del portafolio del Inversionista, una proyección ilustrativa estilo interés compuesto a 5 años —manteniendo la aportación y el ritmo de rendimiento actual, con el contraste de cuánto sería si la aportación aumenta— y recomendaciones para el mes siguiente. Dichas proyecciones son ilustrativas y en ningún caso constituyen garantía de rendimiento alguno.</li>
+  <li>Acompañamiento continuo, mediante sesiones de 45 minutos a 1 hora, para que el Inversionista aprenda a comprar y vender valores y a entender el comportamiento de su propio dinero.</li>
   <li>Atención de dudas por WhatsApp, con horario de respuesta de 11:00 a 18:00.</li>
   <li>Monitoreo del mercado y análisis del portafolio del Inversionista, con ajuste de estrategia cuando las condiciones lo requieran.</li>
-  <li>Simulaciones y proyecciones de interés compuesto a solicitud del Inversionista.</li>
 </ul>
 <p><b>Extra opcional — Sesión acompañada de ejecución ($325 MXN):</b> para el Inversionista que no tiene tiempo de colocar sus órdenes por su cuenta, el Mentor Patrimonial ofrece una sesión de 30 minutos, de lunes a viernes, con inicio entre las 11:00 y las 14:00, sujeta a disponibilidad, en la que el Inversionista comparte su pantalla y ambos programan juntos los puntos de entrada en la cuenta del Inversionista. En todos los casos, es el propio Inversionista quien coloca la orden desde su sesión, con sus propias credenciales.</p>
 
@@ -419,7 +419,7 @@
 <table>
   <thead><tr><th>Nivel / Aportación Mensual</th><th>Mensualidad MXN</th><th>Bono de Éxito Anual</th></tr></thead>
   <tbody>
-    <tr${plan.cat==='Iniciación'?' class="hl"':''}><td>🌱 INICIACIÓN · $1,200–$2,500/mes</td><td>$499</td><td>12%</td></tr>
+    <tr${plan.cat==='Iniciación'?' class="hl"':''}><td>🌱 INICIACIÓN · $2,000–$2,499/mes</td><td>$499</td><td>12%</td></tr>
     <tr${plan.cat==='Básico'?' class="hl"':''}><td>📈 BÁSICO · $2,504–$4,996/mes</td><td>$699</td><td>11%</td></tr>
     <tr${plan.cat==='Crecimiento'?' class="hl"':''}><td>🚀 CRECIMIENTO · $5,000–$9,996/mes</td><td>$999</td><td>10%</td></tr>
     <tr${plan.cat==='Avanzado'?' class="hl"':''}><td>🔥 AVANZADO · $10,000–$19,996/mes</td><td>$1,499</td><td>8%</td></tr>
