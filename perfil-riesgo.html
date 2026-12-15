@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
 
 <meta charset="UTF-8">
@@ -454,6 +455,7 @@
 </head>
 <body>
 
+
 <div class="topbar">
   <a href="index.html" style="text-decoration:none;cursor:pointer;"><div class="topbar-logo">Salvador <span>Financiero</span></div></a>
   <div class="topbar-tag">Cuestionario de Perfil de Riesgo</div>
@@ -478,11 +480,11 @@
 
 <div class="container">
 
-  <!-- ══ STEP 1: Datos personales ══ -->
+  <!-- ══ STEP 1 · ETAPA 1: Datos ligeros ══ -->
   <div class="step active" id="step-1">
     <div class="section-intro">
       <div class="section-title">Cuéntame sobre ti</div>
-      <div class="section-desc">Esta información me permite conocerte y darte el seguimiento que mereces.</div>
+      <div class="section-desc">Solo lo esencial — en menos de un minuto verás tu perfil orientativo.</div>
     </div>
 
     <!-- Nombre -->
@@ -500,16 +502,93 @@
       </div>
     </div>
 
-    <!-- Contacto -->
+    <!-- WhatsApp -->
+    <div class="q-card">
+      <div class="q-text">¿Cuál es tu WhatsApp?</div>
+      <div class="input-group" style="margin-bottom:0">
+        <label class="input-label">Teléfono / WhatsApp *</label>
+        <input class="input-field" type="tel" id="telefono" placeholder="Ej. 55 1234 5678" style="max-width:260px;">
+      </div>
+    </div>
+
+    <div class="q-card" data-step="01">
+      <div class="q-text">¿Cuál es el objetivo principal de tu inversión?</div>
+      <div class="options" id="opts-q1">
+        <div class="option" data-pts="4" data-text="Maximizar el crecimiento de mi patrimonio a largo plazo"><div class="option-dot"></div><div class="option-text">Maximizar el crecimiento de mi patrimonio a largo plazo</div></div>
+        <div class="option" data-pts="2" data-text="Generar rentas mensuales constantes"><div class="option-dot"></div><div class="option-text">Generar rentas mensuales constantes</div></div>
+        <div class="option" data-pts="1" data-text="Preservar mi dinero y que no pierda valor contra la inflación"><div class="option-dot"></div><div class="option-text">Preservar mi dinero y que no pierda valor contra la inflación</div></div>
+      </div>
+    </div>
+
+    <div class="q-card" data-step="02">
+      <div class="q-text">¿Por cuánto tiempo planeas mantener tu inversión sin retirar el capital?</div>
+      <div class="options" id="opts-q2">
+        <div class="option" data-pts="4" data-text="Más de 5 años"><div class="option-dot"></div><div class="option-text">Más de 5 años</div></div>
+        <div class="option" data-pts="3" data-text="De 3 a 5 años"><div class="option-dot"></div><div class="option-text">De 3 a 5 años</div></div>
+        <div class="option" data-pts="2" data-text="De 1 a 3 años"><div class="option-dot"></div><div class="option-text">De 1 a 3 años</div></div>
+        <div class="option" data-pts="1" data-text="Menos de 1 año"><div class="option-dot"></div><div class="option-text">Menos de 1 año</div></div>
+      </div>
+    </div>
+
+    <!-- Aportación aproximada -->
+    <div class="q-card">
+      <div class="q-text">¿Cuánto planeas aportar semanalmente, de forma aproximada?</div>
+      <div class="select-wrap">
+        <select class="input-select" id="semanal-select" onchange="state.semanal=this.value">
+          <option value="">— Mínimo sugerido: $300 MXN semanales —</option>
+          <option value="Menos de $300 MXN semanales">Menos de $300 MXN semanales</option>
+          <option value="De $300 a $649 MXN semanales">De $300 a $649 MXN semanales</option>
+          <option value="De $650 a $1249 MXN semanales">De $650 a $1249 MXN semanales</option>
+          <option value="De $1250 a $2499 MXN semanales">De $1250 a $2499 MXN semanales</option>
+          <option value="De $2500 a $4999 MXN semanales">De $2500 a $4999 MXN semanales</option>
+          <option value="Más de $5000 MXN semanales">Más de $5000 MXN semanales</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="err" id="err-1">Por favor completa todos los campos marcados con * antes de continuar.</div>
+    <div class="btn-row">
+      <button class="btn-next" onclick="goToOrientativo()">Ver mi perfil orientativo →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP ORIENTATIVO · Resultado inmediato de Etapa 1 ══ -->
+  <div class="step" id="step-orientativo">
+    <div style="border-bottom:2px solid var(--forest);padding-bottom:14px;margin-bottom:24px;">
+      <div class="section-badge">Resultado preliminar ✦</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--forest);letter-spacing:0.04em;margin-top:8px;">Tu perfil orientativo</h2>
+    </div>
+    <div style="background:var(--forest);padding:36px 32px;border-left:4px solid var(--fern);margin-bottom:0;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--fern);margin-bottom:14px;" id="ori-greeting">—</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,7vw,3.6rem);color:var(--white);letter-spacing:0.04em;line-height:0.95;" id="ori-profile-name">—</div>
+    </div>
+    <div style="background:var(--white);border:1.5px solid var(--rule);border-top:none;padding:28px 32px;">
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:1rem;color:var(--forest);line-height:1.72;padding-left:14px;border-left:3px solid var(--sage);" id="ori-meaning">—</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--soft);margin-top:18px;line-height:1.6;">Este es un perfil orientativo, basado solo en tus primeras respuestas. Para tu perfil completo y tu plan personalizado, continúa con el cuestionario completo.</div>
+    </div>
+    <div style="background:var(--pine);padding:24px 28px;border:2px solid var(--forest);border-top:none;border-radius:0 0 var(--r-sm) var(--r-sm);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:0.08em;color:var(--white);margin-bottom:14px;">¿Qué quieres hacer ahora?</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button id="agendarOriBtn" class="btn-next" style="width:auto;margin:0;">📅 Agendar mi plática inicial</button>
+        <button class="btn-next" style="width:auto;margin:0;background:transparent;border:2px solid var(--white);color:var(--white);" onclick="showStep(2)">Continuar con el cuestionario completo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 2 · ETAPA 2: Datos completos + Preguntas 3–4 ══ -->
+  <div class="step" id="step-2">
+    <div class="section-intro" style="border-bottom:2px solid var(--forest);padding-bottom:16px;margin-bottom:24px;">
+      <div class="section-badge">Sección II · Perfil completo</div>
+      <div class="section-title" style="font-size:2rem;">Vamos más a fondo</div>
+      <div class="section-desc" style="margin-top:6px;">Con esto armamos tu perfil completo y tu plan personalizado.</div>
+    </div>
+
+    <!-- Contacto adicional -->
     <div class="q-card">
       <div class="q-text">¿Cuáles son tus datos de contacto?</div>
       <div class="input-group">
         <label class="input-label">Edad *</label>
         <input class="input-field" type="number" id="edad" placeholder="Ej. 32" min="18" max="99" style="max-width:160px;">
-      </div>
-      <div class="input-group">
-        <label class="input-label">Teléfono / WhatsApp *</label>
-        <input class="input-field" type="tel" id="telefono" placeholder="Ej. 55 1234 5678" style="max-width:260px;">
       </div>
       <div class="input-group" style="margin-bottom:0">
         <label class="input-label">Correo electrónico *</label>
@@ -578,12 +657,12 @@
       </div>
     </div>
 
-    <!-- Aportación semanal -->
+    <!-- Aportación comprometida -->
     <div class="q-card">
-      <div class="q-text">¿Cuánto planeas aportar semanalmente a tu estrategia de inversión?</div>
+      <div class="q-text">¿Cuánto te comprometes a aportar semanalmente?</div>
       <div class="select-wrap">
-        <select class="input-select" id="semanal-select" onchange="state.semanal=this.value">
-          <option value="">— Mínimo sugerido: $300 MXN semanales —</option>
+        <select class="input-select" id="comprometida-select" onchange="state.comprometida=this.value">
+          <option value="">— Selecciona tu aportación comprometida —</option>
           <option value="Menos de $300 MXN semanales">Menos de $300 MXN semanales</option>
           <option value="De $300 a $649 MXN semanales">De $300 a $649 MXN semanales</option>
           <option value="De $650 a $1249 MXN semanales">De $650 a $1249 MXN semanales</option>
@@ -591,39 +670,6 @@
           <option value="De $2500 a $4999 MXN semanales">De $2500 a $4999 MXN semanales</option>
           <option value="Más de $5000 MXN semanales">Más de $5000 MXN semanales</option>
         </select>
-      </div>
-    </div>
-
-    <div class="err" id="err-1">Por favor completa todos los campos marcados con * antes de continuar.</div>
-    <div class="btn-row">
-      <button class="btn-next" onclick="goNext(1)">Continuar → Sección II</button>
-    </div>
-  </div>
-
-  <!-- ══ STEP 2: Preguntas 1–4 ══ -->
-  <div class="step" id="step-2">
-    <div class="section-intro" style="border-bottom:2px solid var(--forest);padding-bottom:16px;margin-bottom:24px;">
-      <div class="section-badge">Sección II · Perfil de Riesgo</div>
-      <div class="section-title" style="font-size:2rem;">Tu visión financiera</div>
-      <div class="section-desc" style="margin-top:6px;">Estas preguntas nos ayudan a entender tu relación con el dinero y qué tan cómodo te sientes con el riesgo.</div>
-    </div>
-
-    <div class="q-card" data-step="01">
-      <div class="q-text">¿Cuál es el objetivo principal de tu inversión?</div>
-      <div class="options" id="opts-q1">
-        <div class="option" data-pts="4" data-text="Maximizar el crecimiento de mi patrimonio a largo plazo"><div class="option-dot"></div><div class="option-text">Maximizar el crecimiento de mi patrimonio a largo plazo</div></div>
-        <div class="option" data-pts="2" data-text="Generar rentas mensuales constantes"><div class="option-dot"></div><div class="option-text">Generar rentas mensuales constantes</div></div>
-        <div class="option" data-pts="1" data-text="Preservar mi dinero y que no pierda valor contra la inflación"><div class="option-dot"></div><div class="option-text">Preservar mi dinero y que no pierda valor contra la inflación</div></div>
-      </div>
-    </div>
-
-    <div class="q-card" data-step="02">
-      <div class="q-text">¿Por cuánto tiempo planeas mantener tu inversión sin retirar el capital?</div>
-      <div class="options" id="opts-q2">
-        <div class="option" data-pts="4" data-text="Más de 5 años"><div class="option-dot"></div><div class="option-text">Más de 5 años</div></div>
-        <div class="option" data-pts="3" data-text="De 3 a 5 años"><div class="option-dot"></div><div class="option-text">De 3 a 5 años</div></div>
-        <div class="option" data-pts="2" data-text="De 1 a 3 años"><div class="option-dot"></div><div class="option-text">De 1 a 3 años</div></div>
-        <div class="option" data-pts="1" data-text="Menos de 1 año"><div class="option-dot"></div><div class="option-text">Menos de 1 año</div></div>
       </div>
     </div>
 
@@ -789,9 +835,10 @@
 <script>
 var state = {
   nombres:'', apellidos:'', edad:'', telefono:'', correo:'',
-  regimen:'', interesa:'', emergencia:'', capital:'', semanal:'',
+  regimen:'', interesa:'', emergencia:'', capital:'', semanal:'', comprometida:'',
   q1:null, q2:null, q3:null, q4:null,
-  q5:null, q6:null, q7:null, q8:null, canal:''
+  q5:null, q6:null, q7:null, q8:null, canal:'',
+  etapa:'1', agendo:'No', perfilOrientativo:''
 };
 
 function formatMoneyDisplay(v) {
@@ -804,12 +851,14 @@ function formatMoneyDisplay(v) {
 }
 
 function updateProgress(step) {
-  var pct = step === 'result' ? 100 : Math.min(((step-1)/3)*100, 100);
+  var order = {1:0, 'orientativo':1, 2:2, 3:3, 'result':4};
+  var pct = (order[step] / 4) * 100;
   document.getElementById('progress-fill').style.width = pct + '%';
   var labels = {
-    1:'Sección I · Datos Personales',
-    2:'Sección II · Preguntas 1-4',
-    3:'Sección II · Preguntas 5-8',
+    1:'Etapa 1 · Datos Básicos',
+    orientativo:'Etapa 1 · Tu perfil orientativo',
+    2:'Etapa 2 · Perfil completo',
+    3:'Etapa 2 · Preguntas finales',
     result:'Resultado · Tu Perfil'
   };
   document.getElementById('progress-label').textContent = labels[step] || '';
@@ -842,41 +891,126 @@ function showStep(n) {
 }
 
 function goBack(current) {
+  if (current === 2) { showStep('orientativo'); return; }
   showStep(current - 1);
 }
 
 function goNext(current) {
-  if (current === 1) {
-    state.nombres   = document.getElementById('nombres') ? document.getElementById('nombres').value.trim() : '';
-    state.apellidos = document.getElementById('apellidos') ? document.getElementById('apellidos').value.trim() : '';
+  if (current === 2) {
     state.edad      = document.getElementById('edad') ? document.getElementById('edad').value.trim() : '';
-    state.telefono  = document.getElementById('telefono') ? document.getElementById('telefono').value.trim() : '';
     state.correo    = document.getElementById('correo') ? document.getElementById('correo').value.trim() : '';
     state.regimen   = document.getElementById('regimen') ? document.getElementById('regimen').value : '';
     state.capital   = document.getElementById('capital') ? document.getElementById('capital').value.trim() : '';
-    var semSel = document.getElementById('semanal-select');
-    if (semSel && semSel.value) state.semanal = semSel.value;
+    var compSel = document.getElementById('comprometida-select');
+    if (compSel && compSel.value) state.comprometida = compSel.value;
     var emailOk = /\S+@\S+\.\S+/.test(state.correo);
-    var errEl = document.getElementById('err-1');
-    if (!state.nombres) { errEl.textContent='Por favor ingresa tu nombre.'; errEl.classList.add('show'); return; }
-    if (!state.apellidos) { errEl.textContent='Por favor ingresa tus apellidos.'; errEl.classList.add('show'); return; }
+    var errEl = document.getElementById('err-2');
     if (!state.edad) { errEl.textContent='Por favor ingresa tu edad.'; errEl.classList.add('show'); return; }
-    if (!state.telefono) { errEl.textContent='Por favor ingresa tu telefono.'; errEl.classList.add('show'); return; }
     if (!state.correo||!emailOk) { errEl.textContent='Por favor ingresa un correo valido.'; errEl.classList.add('show'); return; }
     if (!state.interesa) { errEl.textContent='Por favor indica si te interesa invertir.'; errEl.classList.add('show'); return; }
     if (!state.emergencia) { errEl.textContent='Por favor indica si cuentas con fondo de emergencia.'; errEl.classList.add('show'); return; }
     if (!state.regimen) { errEl.textContent='Por favor selecciona tu regimen fiscal.'; errEl.classList.add('show'); return; }
-    if (!state.semanal) { errEl.textContent='Por favor selecciona tu aportacion semanal.'; errEl.classList.add('show'); return; }
+    if (!state.comprometida) { errEl.textContent='Por favor selecciona tu aportacion comprometida.'; errEl.classList.add('show'); return; }
+    if (state.q3==null||state.q4==null) { errEl.textContent='Por favor responde las preguntas antes de continuar.'; errEl.classList.add('show'); return; }
     errEl.classList.remove('show');
-  }
-  if (current === 2) {
-    if (state.q1==null||state.q2==null||state.q3==null||state.q4==null) {
-      document.getElementById('err-2').classList.add('show'); return;
-    }
-    document.getElementById('err-2').classList.remove('show');
   }
   showStep(current + 1);
 }
+
+function cleanNumber(v) {
+  if (!v) return null;
+  var digits = String(v).replace(/[^0-9.]/g, '');
+  if (!digits) return null;
+  var n = parseFloat(digits);
+  return isNaN(n) ? null : n;
+}
+
+function goToOrientativo() {
+  state.nombres   = document.getElementById('nombres') ? document.getElementById('nombres').value.trim() : '';
+  state.apellidos = document.getElementById('apellidos') ? document.getElementById('apellidos').value.trim() : '';
+  state.telefono  = document.getElementById('telefono') ? document.getElementById('telefono').value.trim() : '';
+  var semSel = document.getElementById('semanal-select');
+  if (semSel && semSel.value) state.semanal = semSel.value;
+  var errEl = document.getElementById('err-1');
+  if (!state.nombres) { errEl.textContent='Por favor ingresa tu nombre.'; errEl.classList.add('show'); return; }
+  if (!state.apellidos) { errEl.textContent='Por favor ingresa tus apellidos.'; errEl.classList.add('show'); return; }
+  if (!state.telefono) { errEl.textContent='Por favor ingresa tu WhatsApp.'; errEl.classList.add('show'); return; }
+  if (state.q1==null) { errEl.textContent='Por favor indica el objetivo de tu inversión.'; errEl.classList.add('show'); return; }
+  if (state.q2==null) { errEl.textContent='Por favor indica tu horizonte de inversión.'; errEl.classList.add('show'); return; }
+  if (!state.semanal) { errEl.textContent='Por favor selecciona tu aportacion aproximada.'; errEl.classList.add('show'); return; }
+  errEl.classList.remove('show');
+
+  // ── Perfil orientativo (solo con q1 + q2, escala 2–8) ──
+  var subtotal = (state.q1||0) + (state.q2||0);
+  var profile, meaning;
+  if (subtotal >= 7) {
+    profile = 'Agresivo / Growth';
+    meaning = 'Con base en tu objetivo y horizonte, tu perfil orientativo apunta a buscar crecimiento de tu patrimonio a largo plazo, tolerando mayor volatilidad en el camino.';
+  } else if (subtotal >= 5) {
+    profile = 'Moderado';
+    meaning = 'Con base en tu objetivo y horizonte, tu perfil orientativo busca un equilibrio entre crecimiento y seguridad.';
+  } else {
+    profile = 'Conservador';
+    meaning = 'Con base en tu objetivo y horizonte, tu perfil orientativo prioriza la estabilidad y la preservación de tu capital.';
+  }
+  state.perfilOrientativo = profile;
+  state.etapa = '1';
+  state.agendo = 'No';
+
+  var greetEl = document.getElementById('ori-greeting');
+  var profEl = document.getElementById('ori-profile-name');
+  var meanEl = document.getElementById('ori-meaning');
+  if (greetEl) greetEl.textContent = 'Hola, ' + state.nombres + ' — este es tu perfil orientativo';
+  if (profEl) profEl.textContent = profile;
+  if (meanEl) meanEl.textContent = meaning;
+
+  enviarEtapa1();
+  showStep('orientativo');
+}
+
+function enviarEtapa1() {
+  // ── SEND TO MAKE WEBHOOK (Etapa 1 — no bloquea la vista del resultado) ──
+  var webhookUrl = 'https://hook.us1.make.com/ldc86a9ejku0es5fdnv1gm0xmnjbujik';
+  var payload = {
+    etapa: '1',
+    fecha: new Date().toISOString(),
+    nombre: state.nombres + ' ' + state.apellidos,
+    whatsapp: state.telefono,
+    objetivo: state.q1_texto || '',
+    horizonte: state.q2_texto || '',
+    aportacion_aprox: state.semanal,
+    perfil_orientativo: state.perfilOrientativo,
+    agendo: state.agendo,
+    notas: ''
+  };
+  try {
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload)
+    }).catch(function(e){ console.log('Webhook Etapa 1 error:', e); });
+  } catch (e) { console.log('Webhook Etapa 1 error:', e); }
+}
+
+function bindOptions(groupId, stateKey, isScore) {
+  var el = document.getElementById(groupId);
+  if (!el) return;
+  el.querySelectorAll('.option').forEach(function(o) {
+    o.addEventListener('click', function() {
+      el.querySelectorAll('.option').forEach(function(x){ x.classList.remove('selected'); });
+      o.classList.add('selected');
+      if (isScore) {
+        state[stateKey] = parseInt(o.dataset.pts);
+        state[stateKey + '_texto'] = o.dataset.text || '';
+      } else {
+        state[stateKey] = o.dataset.val;
+      }
+    });
+  });
+}
+
+
 
 function bindOptions(groupId, stateKey, isScore) {
   var el = document.getElementById(groupId);
@@ -981,7 +1115,8 @@ function calcular() {
     ['Interes en invertir', state.interesa || '-'],
     ['Fondo de Emergencia', state.emergencia || '-'],
     ['Capital Semilla', formatMoneyDisplay(state.capital) || 'No definido'],
-    ['Aportacion Semanal', state.semanal],
+    ['Aportacion Aproximada', state.semanal],
+    ['Aportacion Comprometida', state.comprometida || '-'],
     ['Canal Preferido', state.canal],
   ].map(function(item){
     return '<div style="background:white;padding:10px 12px;border:1px solid #ccc8bc;"><div style="font-family:DM Mono,monospace;font-size:0.55rem;letter-spacing:0.14em;text-transform:uppercase;color:#999;margin-bottom:3px;">'+item[0]+'</div><div style="font-family:DM Mono,monospace;font-size:0.75rem;color:#1c3a1e;font-weight:500;word-break:break-all;">'+item[1]+'</div></div>';
@@ -1003,23 +1138,39 @@ function calcular() {
     return '<div><div style="font-family:DM Mono,monospace;font-size:0.62rem;color:#5a7a4a;line-height:1.6;margin-bottom:4px;">'+item[1]+'</div><div style="font-family:Instrument Serif,serif;font-style:italic;font-size:0.92rem;color:#1c3a1e;line-height:1.5;">'+respuesta+'</div></div>';
   }).join('');
 
-  // ── SEND TO MAKE WEBHOOK ──
+  // ── SEND TO MAKE WEBHOOK (Etapa 2 — no bloquea la vista del resultado) ──
+  state.etapa = '2';
+  state.agendo = 'Sí';
   var webhookUrl = 'https://hook.us1.make.com/ldc86a9ejku0es5fdnv1gm0xmnjbujik'; // <-- aquí va tu URL de Make
   var payload = {
+    etapa: '2',
+    fecha: new Date().toISOString(),
+    nombre: state.nombres + ' ' + state.apellidos,
     nombres: state.nombres,
     apellidos: state.apellidos,
     edad: state.edad,
+    whatsapp: state.telefono,
     telefono: state.telefono,
     correo: state.correo,
     regimen: state.regimen,
     interesa: state.interesa,
     emergencia: state.emergencia,
+    // capital como número limpio (para columnas tipo Número en Notion) y como texto (respaldo/No definido)
+    capital_numero: cleanNumber(state.capital),
+    capital_texto: state.capital || 'No definido',
     capital: state.capital || 'No definido',
+    objetivo: state.q1_texto || '',
+    horizonte: state.q2_texto || '',
+    aportacion_aprox: state.semanal,
     semanal: state.semanal,
+    aportacion_comprometida: state.comprometida,
     canal: state.canal,
     terminos_aceptados: 'Sí',
+    perfil_orientativo: state.perfilOrientativo,
     perfil: profile,
     puntaje: total + ' / 32',
+    agendo: state.agendo,
+    notas: '',
     q1: state.q1_texto || '', q2: state.q2_texto || '',
     q3: state.q3_texto || '', q4: state.q4_texto || '',
     q5: state.q5_texto || '', q6: state.q6_texto || '',
@@ -1027,13 +1178,16 @@ function calcular() {
     p1: state.q1, p2: state.q2, p3: state.q3, p4: state.q4,
     p5: state.q5, p6: state.q6, p7: state.q7, p8: state.q8
   };
-  fetch(webhookUrl, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify(payload)
-  }).catch(function(e){ console.log('Webhook error:', e); });
+  try {
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload)
+    }).catch(function(e){ console.log('Webhook Etapa 2 error:', e); });
+  } catch (e) { console.log('Webhook Etapa 2 error:', e); }
 
+  // El resultado se muestra siempre, incluso si el webhook de Make falla.
   showStep('result');
 }
 
@@ -1180,6 +1334,18 @@ function resetSaveChoice() {
 })();
 
 window.addEventListener('load', function() {
+  var agendarOriBtn = document.getElementById('agendarOriBtn');
+  if (agendarOriBtn) {
+    agendarOriBtn.addEventListener('click', function() {
+      state.agendo = 'Sí';
+      var msg = 'Hola! Contesté el cuestionario de perfil de riesgo y quiero agendar mi plática inicial.';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg);
+      } catch (e) {}
+      window.open('https://ig.me/m/salvadorfinanciero', '_blank');
+    });
+  }
+
   var mainBtn = document.getElementById('shareResultBtn');
   var wrap = document.getElementById('saveBtnWrap');
   var choice = document.getElementById('saveChoiceWrap');

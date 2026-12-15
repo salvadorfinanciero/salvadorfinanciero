@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c3a1e">
@@ -198,6 +199,7 @@
 </head>
 <body>
 
+
 <nav>
   <a href="index.html" class="nav-brand">Salvador <span>Financiero</span></a>
   <a href="index.html" class="nav-back">← Regresar</a>
@@ -253,11 +255,11 @@
         <thead><tr><th>Categoría</th><th>Aportación semanal</th><th>Mensualidad</th><th>Presentación</th></tr></thead>
         <tbody id="tbody-mensual">
           <tr data-key="capital-bajo"><td>Capital Bajo</td><td>Menos de $300</td><td>No aplica</td><td>$399</td></tr>
-          <tr data-key="iniciacion"><td>Iniciación</td><td>$300 – $649</td><td>$299</td><td>$500</td></tr>
-          <tr data-key="basico"><td>Básico</td><td>$650 – $1,249</td><td>$499</td><td>$500</td></tr>
-          <tr data-key="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>$650</td><td>$650</td></tr>
-          <tr data-key="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>$899</td><td>$899</td></tr>
-          <tr data-key="patrimonial"><td>Patrimonial</td><td>$5,000 o más</td><td>7% anual s/ capital</td><td>$1,500</td></tr>
+          <tr data-key="iniciacion"><td>Iniciación</td><td>$300 – $649</td><td>$499</td><td>$500</td></tr>
+          <tr data-key="basico"><td>Básico</td><td>$650 – $1,249</td><td>$699</td><td>$500</td></tr>
+          <tr data-key="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>$999</td><td>$650</td></tr>
+          <tr data-key="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>$1,499</td><td>$899</td></tr>
+          <tr data-key="patrimonial"><td>Patrimonial</td><td>$5,000 o más</td><td>$2,499</td><td>$1,500</td></tr>
         </tbody>
       </table>
     </div>
@@ -303,6 +305,7 @@
       <div class="input-group">
         <label>Servicio</label>
         <select id="sel-servicio" onchange="onServicioChange()">
+          <option value="diagnostico_portafolio">📈 Diagnóstico + Plan Inicial (Portafolio) · $1,499</option>
           <option value="diagnostico">🧭 Diagnóstico Patrimonial</option>
           <option value="educacion">📚 Educación Financiera (1 hora)</option>
           <option value="asesoria">💬 Asesoría</option>
@@ -380,6 +383,7 @@
   let carrito = [];
 
   const catalogoServicios = {
+    diagnostico_portafolio: { label: '📈 Diagnóstico + Plan Inicial (Portafolio)', precio: () => 1499, hint: 'Pago único, para todo nuevo cliente de Gestión de Portafolio — incluye su primera mensualidad.' },
     diagnostico: { label: '🧭 Diagnóstico Patrimonial', precio: () => 750, hint: 'Precio fijo por paquete de diagnóstico.' },
     educacion:   { label: '📚 Educación Financiera (1 hora)', precio: () => (estadoMensual && estadoMensual.califica) ? 500 : 750, hint: () => (estadoMensual && estadoMensual.califica) ? 'Ya es cliente de Portafolio — tarifa preferencial $500/hora.' : 'No es cliente de Portafolio — tarifa independiente $750/hora.' },
     asesoria:    { label: '💬 Asesoría', precio: () => 750, hint: 'Precio base de asesoría — ajústalo o usa el descuento si fue una sesión especial.' },
@@ -390,12 +394,12 @@
   };
 
   const planesMensual = [
-    { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:299,    mensual:null,            presentacion:399  },
-    { key:'iniciacion',   label:'Iniciación',    minSem:300,  maxSem:649,    mensual:299,             presentacion:500  },
-    { key:'basico',       label:'Básico',        minSem:650,  maxSem:1249,   mensual:499,             presentacion:500  },
-    { key:'crecimiento',  label:'Crecimiento',   minSem:1250, maxSem:2499,   mensual:650,             presentacion:650  },
-    { key:'avanzado',     label:'Avanzado',      minSem:2500, maxSem:4999,   mensual:899,             presentacion:899  },
-    { key:'patrimonial',  label:'Patrimonial',   minSem:5000, maxSem:Infinity, mensual:'patrimonial', presentacion:1500 },
+    { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:299,    mensual:null,  presentacion:399  },
+    { key:'iniciacion',   label:'Iniciación',    minSem:300,  maxSem:649,    mensual:499,   presentacion:500  },
+    { key:'basico',       label:'Básico',        minSem:650,  maxSem:1249,   mensual:699,   presentacion:500  },
+    { key:'crecimiento',  label:'Crecimiento',   minSem:1250, maxSem:2499,   mensual:999,   presentacion:650  },
+    { key:'avanzado',     label:'Avanzado',      minSem:2500, maxSem:4999,   mensual:1499,  presentacion:899  },
+    { key:'patrimonial',  label:'Patrimonial',   minSem:5000, maxSem:Infinity, mensual:2499, presentacion:1500 },
   ];
 
   const planesBono = [
@@ -548,14 +552,10 @@
       return;
     }
 
-    const mensualMonto = plan.mensual === 'patrimonial' ? '7% anual s/ capital' : fmt(plan.mensual);
-    const mensualHTML = plan.key === 'patrimonial'
-      ? `<div><div class="r-label">Mensualidad</div><div class="r-value accent">7% anual</div><div class="r-sub">sobre capital invertido</div></div>`
-      : `<div><div class="r-label">Mensualidad a cobrar</div><div class="r-value accent">${fmt(plan.mensual)}</div><div class="r-sub">MXN este mes</div></div>`;
+    const mensualMonto = fmt(plan.mensual);
+    const mensualHTML = `<div><div class="r-label">Mensualidad a cobrar</div><div class="r-value accent">${fmt(plan.mensual)}</div><div class="r-sub">MXN este mes</div></div>`;
 
-    const btnAdd = plan.key === 'patrimonial'
-      ? `<div class="servicio-hint">Nivel Patrimonial cobra % variable — agrégalo manualmente en "Otros Servicios" con el monto acordado.</div>`
-      : `<button class="btn-add" onclick="agregarAlCarrito('📈 Gestión de Portafolio — ${plan.label}', 'Mensualidad · equiv. ${fmt(Math.round(semEq))}/sem', ${plan.mensual})">+ Agregar al ticket</button>`;
+    const btnAdd = `<button class="btn-add" onclick="agregarAlCarrito('📈 Gestión de Portafolio — ${plan.label}', 'Mensualidad · equiv. ${fmt(Math.round(semEq))}/sem', ${plan.mensual})">+ Agregar al ticket</button>`;
 
     el.innerHTML = `
       <div class="result-category">${plan.label}</div>

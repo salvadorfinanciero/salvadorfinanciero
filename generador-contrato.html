@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c3a1e">
@@ -64,6 +65,7 @@
 </style>
 </head>
 <body>
+
 
 <div class="main-wrap">
 <nav>
@@ -162,11 +164,11 @@
         <label>Plan / Categoría inicial <span class="req">*</span></label>
         <select id="plan" onchange="autoMensual()">
           <option value="">— Selecciona —</option>
-          <option value="Iniciación|299">Iniciación · $300–$649/sem → $299/mes</option>
-          <option value="Básico|499">Básico · $650–$1,249/sem → $499/mes</option>
-          <option value="Crecimiento|650">Crecimiento · $1,250–$2,499/sem → $650/mes</option>
-          <option value="Avanzado|899">Avanzado · $2,500–$4,999/sem → $899/mes</option>
-          <option value="Patrimonial|patrimonial">Patrimonial · $5,000+/sem → 7% anual s/ capital</option>
+          <option value="Iniciación|499|12">Iniciación · $1,200–$2,500/mes → $499/mes · bono 12%</option>
+          <option value="Básico|699|11">Básico · $2,504–$4,996/mes → $699/mes · bono 11%</option>
+          <option value="Crecimiento|999|10">Crecimiento · $5,000–$9,996/mes → $999/mes · bono 10%</option>
+          <option value="Avanzado|1499|8">Avanzado · $10,000–$19,996/mes → $1,499/mes · bono 8%</option>
+          <option value="Patrimonial|2499|6">Patrimonial · $20,000+/mes → $2,499/mes · bono 6%</option>
         </select>
         <div class="plan-preview" id="plan-preview">
           <div class="pp-label">Mensualidad inicial referencial</div>
@@ -175,7 +177,7 @@
         <span class="err-msg">Requerido</span>
       </div>
       <div class="field" id="f-presentacion">
-        <label>Presentación inicial</label>
+        <label>Diagnóstico + Plan Inicial ($1,499)</label>
         <select id="presentacion">
           <option value="Pagada">Ya pagada</option>
           <option value="Pendiente">Pendiente de pago</option>
@@ -238,8 +240,8 @@
   function autoMensual(){
     const sel=g('plan'); const preview=document.getElementById('plan-preview'); const val=document.getElementById('plan-preview-val');
     if(!sel){preview.classList.remove('visible');return;}
-    const[,monto]=sel.split('|');
-    val.textContent=monto==='patrimonial'?'7% anual sobre capital invertido':`$${parseInt(monto).toLocaleString('es-MX')} MXN / mes`;
+    const[,monto,bono]=sel.split('|');
+    val.textContent=`$${parseInt(monto).toLocaleString('es-MX')} MXN / mes · bono de éxito ${bono}%`;
     preview.classList.add('visible');
   }
   const required=['nombres','apellidos','edad','telefono','correo','regimen','broker','canal','perfil','puntaje','plan','pago-metodo','pago-fecha','corte-fecha','firma-fecha','estado'];
@@ -254,9 +256,9 @@
     return ok;
   }
   function planInfo(){
-    const raw=g('plan'); if(!raw)return{cat:'_______________',monto:'_______________'};
-    const[cat,monto]=raw.split('|');
-    return{cat,monto:monto==='patrimonial'?'7% anual sobre capital invertido':`$${parseInt(monto).toLocaleString('es-MX')} MXN`};
+    const raw=g('plan'); if(!raw)return{cat:'_______________',monto:'_______________',bono:'___'};
+    const[cat,monto,bono]=raw.split('|');
+    return{cat,monto:`$${parseInt(monto).toLocaleString('es-MX')} MXN`,bono};
   }
 
   function generarContrato(){
@@ -330,14 +332,14 @@
 </div>
 <div class="doc-title-bar">
   <div class="doc-title">CONTRATO DE PRESTACIÓN DE SERVICIOS</div>
-  <div class="doc-subtitle">Mentoría Patrimonial · Mandato de Ejecución · Bono de Éxito</div>
+  <div class="doc-subtitle">Asesoría y Estrategia de Inversión · Bono de Éxito</div>
   <div class="doc-date">${estado}, a ${firmaFecha}</div>
 </div>
 
 <div class="body">
 
 <h1>I. Antecedentes</h1>
-<p>El presente instrumento es celebrado entre las partes que se identifican en la Sección II, con fundamento en los artículos 1793, 1794, 1796 y 2606 del Código Civil Federal de los Estados Unidos Mexicanos y demás disposiciones aplicables. Su objeto es regular la prestación de servicios de mentoría patrimonial, gestión operativa de valores bajo mandato expreso y acompañamiento financiero personalizado.</p>
+<p>El presente instrumento es celebrado entre las partes que se identifican en la Sección II, con fundamento en los artículos 1793, 1794, 1796 y 2606 del Código Civil Federal de los Estados Unidos Mexicanos y demás disposiciones aplicables. Su objeto es regular la prestación de un servicio de asesoría y estrategia de inversión, y acompañamiento financiero personalizado. En todo momento, el dinero y los instrumentos financieros del Inversionista permanecen en una cuenta de inversión abierta a su propio nombre, en la casa de bolsa o plataforma de su elección, y es el propio Inversionista quien la fondea y quien coloca cada orden de compra o venta.</p>
 
 <h1>II. Identificación de las Partes</h1>
 <h2>2.1 El Mentor Patrimonial</h2>
@@ -360,113 +362,103 @@
 <div class="lv"><b>Puntaje del cuestionario:</b><span>${g('puntaje')} / 32 puntos</span></div>
 
 <h1>III. Objeto del Contrato</h1>
-<p>El Mentor Patrimonial se obliga a prestar al Inversionista los servicios de mentoría patrimonial y gestión operativa de valores bajo mandato, que comprenden las actividades descritas en la Sección IV. El Inversionista, por su parte, se obliga a otorgar el mandato de ejecución necesario y a cubrir las contraprestaciones pactadas en la Sección VI.</p>
-<p>Los servicios aquí contratados tienen un carácter educativo, orientativo y de gestión operativa bajo instrucción del Inversionista. Salvador Financiero no es una casa de bolsa, institución financiera, ni asesor en inversiones certificado ante la CNBV o AMIB. El Inversionista conserva en todo momento la titularidad de su cuenta y sus recursos.</p>
+<p>El Mentor Patrimonial se obliga a prestar al Inversionista un servicio de asesoría y estrategia de inversión, que comprende las actividades descritas en la Sección IV. El Inversionista, por su parte, se obliga a fondear y operar su propia cuenta de inversión, y a cubrir las contraprestaciones pactadas en la Sección VI.</p>
+<p>Los servicios aquí contratados tienen un carácter educativo, estratégico y de acompañamiento. El Mentor Patrimonial <b>no tiene en ningún momento acceso a las credenciales, contraseñas, tokens ni a ningún otro medio de acceso a la cuenta del Inversionista</b>, y en ningún caso ejecuta por sí mismo operaciones de compra o venta en dicha cuenta. Es el Inversionista quien, en todo momento, fondea su cuenta, decide y coloca cada orden. Salvador Financiero no es una casa de bolsa, institución financiera, ni asesor en inversiones certificado ante la CNBV o AMIB. El Inversionista conserva en todo momento la titularidad y el control exclusivo de su cuenta y sus recursos.</p>
 
 <h1>IV. Descripción de los Servicios</h1>
-<h2>4.1 Presentación Inicial (Sesión de 90 minutos)</h2>
-<p>Previo al inicio de la relación de servicio continuo, el Inversionista podrá contratar una Presentación Inicial de 90 minutos en la que el Mentor Patrimonial:</p>
+<h2>4.1 Diagnóstico y Plan Inicial (Pago único)</h2>
+<p>Previo al inicio de la mensualidad de gestión, el Inversionista contrata el Diagnóstico y Plan Inicial, aplicable a todos los Inversionistas, que incluye:</p>
 <ul>
-  <li>Resuelve dudas y preguntas sobre el mundo de la inversión.</li>
-  <li>Presenta conceptos básicos de finanzas personales e inversión bursátil.</li>
-  <li>Expone el modelo de trabajo de Salvador Financiero y las condiciones del servicio.</li>
+  <li>La presentación y diagnóstico inicial del Mentor Patrimonial.</li>
+  <li>La definición del perfil de riesgo del Inversionista.</li>
+  <li>El armado de su plan de inversión personalizado, según su objetivo, horizonte y perfil de riesgo.</li>
+  <li>Acompañamiento en la apertura de su cuenta en la casa de bolsa de su elección.</li>
+  <li>Su primera hoja de órdenes.</li>
 </ul>
-<p>Estado de la Presentación Inicial: <b>${g('presentacion')}</b>. Esta presentación se liquida de forma independiente, sin necesidad de firmar el presente contrato previo a su realización. Si el Inversionista decide continuar con el servicio mensual, el contrato entrará en vigor a partir de la firma del mismo.</p>
+<p>Costo del Diagnóstico y Plan Inicial: <b>$1,499.00 MXN</b>, pago único. <b>La primera mensualidad de gestión del Inversionista va incluida en este pago.</b> Estado de pago: <b>${g('presentacion')}</b>.</p>
 
-<h2>4.2 Servicio Mensual de Mentoría Patrimonial y Gestión Operativa</h2>
-<p>El servicio mensual incluye un mínimo garantizado de una (1) sesión de gestión operativa por mes, pudiendo realizarse hasta cuatro (4) sesiones en función de las condiciones del mercado y la estrategia vigente. La frecuencia exacta queda a criterio del Mentor Patrimonial, quien priorizará siempre la preservación del capital del Inversionista y actuará conforme a su perfil de riesgo.</p>
-<p>Cada sesión de gestión operativa comprende:</p>
+<h2>4.2 Mensualidad de Gestión — Modelo de Asesoría Estratégica</h2>
+<p>A partir del Diagnóstico y Plan Inicial, el acompañamiento mensual del Mentor Patrimonial funciona de la siguiente manera: el dinero del Inversionista permanece siempre en su propia cuenta, y es el propio Inversionista quien decide y ejecuta cada operación.</p>
 <ul>
-  <li>Aviso previo al Inversionista con al menos un (1) día natural de anticipación, indicando el día, el horario disponible para la sesión y el tipo de operación que se contempla realizar.</li>
-  <li>Coordinación en tiempo real: el Inversionista proporciona el token de acceso temporal (OTP) al Mentor Patrimonial en el horario confirmado a través de <b>${canal}</b>, constituyendo dicha entrega autorización expresa y comprobable para ejecutar las operaciones de esa sesión.</li>
-  <li>Ejecución de operaciones de compra y/o venta de valores conforme al perfil de riesgo <b>${perfil}</b> del Inversionista y la estrategia acordada, en los activos previamente identificados.</li>
-  <li>Envío de capturas de pantalla al Inversionista con el detalle de las operaciones realizadas y el estado actualizado de su portafolio al cierre de la sesión.</li>
+  <li>Se arma el plan de inversión del Inversionista según su objetivo, su horizonte y su perfil de riesgo.</li>
+  <li>El Inversionista fondea su propia cuenta en la casa de bolsa de su elección, semana a semana o como le convenga.</li>
+  <li>Cada lunes, el Mentor Patrimonial entrega al Inversionista, a través de <b>${canal}</b>, un reporte con los precios de entrada de la semana: qué comprar o vender, cuánto y en qué zona de precio entrar — y cuándo no entrar.</li>
+  <li>El Inversionista coloca las órdenes correspondientes en su propia cuenta. En las primeras ocasiones, esto se realiza de forma conjunta en videollamada, con el Inversionista compartiendo su pantalla. El Inversionista comparte posteriormente al Mentor Patrimonial la confirmación de que las órdenes quedaron colocadas conforme al plan, únicamente con fines de seguimiento y ajuste de estrategia.</li>
 </ul>
-<p>Adicionalmente, el servicio mensual incluye de forma continua:</p>
+<p>Adicionalmente, la mensualidad incluye de forma continua:</p>
 <ul>
-  <li>Disponibilidad del Mentor Patrimonial para atender dudas y consultas financieras del Inversionista relacionadas con su portafolio e inversiones, a través de ${canal}.</li>
+  <li>Reporte semanal, cada lunes, con los precios de entrada de la semana para el plan del Inversionista.</li>
+  <li>Hasta dos (2) videollamadas al mes, de un máximo de 30 minutos cada una, para dudas y revisión del plan.</li>
+  <li>Atención de dudas por WhatsApp, con horario de respuesta de 11:00 a 18:00.</li>
   <li>Monitoreo del mercado y análisis del portafolio del Inversionista, con ajuste de estrategia cuando las condiciones lo requieran.</li>
-  <li>Identificación de oportunidades de mercado fuera del calendario ordinario de sesiones. En estos casos, el Mentor Patrimonial notificará al Inversionista, le explicará la oportunidad detectada y solicitará autorización expresa antes de ejecutar cualquier operación. Si el Inversionista no otorga autorización, no se realizará ningún movimiento.</li>
-  <li>Transparencia total sobre los activos adquiridos: el Inversionista tendrá acceso en todo momento al detalle de los instrumentos en los que se ha invertido su capital a través de su propia cuenta en la plataforma <b>${broker}</b>, tanto en las sesiones iniciales como en las subsecuentes.</li>
   <li>Simulaciones y proyecciones de interés compuesto a solicitud del Inversionista.</li>
 </ul>
+<p><b>Extra opcional — Sesión acompañada de ejecución ($325 MXN):</b> para el Inversionista que no tiene tiempo de colocar sus órdenes por su cuenta, el Mentor Patrimonial ofrece una sesión de 30 minutos, de lunes a viernes, con inicio entre las 11:00 y las 14:00, sujeta a disponibilidad, en la que el Inversionista comparte su pantalla y ambos programan juntos los puntos de entrada en la cuenta del Inversionista. En todos los casos, es el propio Inversionista quien coloca la orden desde su sesión, con sus propias credenciales.</p>
 
 <h2>4.3 Limitaciones Operativas Expresas</h2>
 <p>En ningún caso el Mentor Patrimonial podrá ni realizará las siguientes acciones:</p>
 <div class="alert">
-  (i) Retirar o transferir fondos de la cuenta del Inversionista a ninguna cuenta bancaria o electrónica, propia o de terceros. (ii) Almacenar, fotografiar o compartir con terceros las credenciales de acceso o tokens del Inversionista. (iii) Ejecutar operaciones fuera del horario expresamente acordado con el Inversionista en cada sesión. Cualquier movimiento de fondos hacia o desde la cuenta del bróker será gestionado exclusivamente por el Inversionista en sesión presencial o remota con acceso propio a su plataforma.
+  (i) Acceder, solicitar, almacenar o recibir de cualquier forma las credenciales de acceso, contraseñas o tokens del Inversionista. (ii) Ejecutar, por sí mismo o a través de terceros, operaciones de compra o venta de valores en la cuenta del Inversionista. (iii) Retirar o transferir fondos de la cuenta del Inversionista a ninguna cuenta bancaria o electrónica, propia o de terceros. Toda operación de compra, venta, retiro o transferencia en la cuenta del bróker es realizada exclusivamente por el propio Inversionista, con su propio acceso a su plataforma.
 </div>
 
-<h1>V. Mandato de Ejecución</h1>
-<p>El Inversionista otorga al Mentor Patrimonial un mandato de ejecución limitado y revocable para operar, exclusivamente con fines de compra y venta de valores, dentro de la cuenta de inversión del Inversionista en la plataforma <b>${broker}</b>.</p>
+<h1>V. Naturaleza del Servicio y Responsabilidad en la Ejecución</h1>
+<p>El servicio prestado por el Mentor Patrimonial es de carácter estrictamente consultivo y de asesoría: consiste en el análisis, la estrategia y la entrega de reportes con recomendaciones de inversión. El Mentor Patrimonial <b>no recibe mandato ni autorización alguna para ejecutar operaciones en la cuenta del Inversionista</b>, ni la ejerce en ningún momento.</p>
 <ul>
-  <li>El mandato se activa en cada sesión mediante la entrega voluntaria del token de acceso temporal (OTP) por parte del Inversionista en el horario previamente acordado. Dicho token tiene caducidad inmediata (aproximadamente 30 segundos en plataformas como GBM y otros sistemas OTP similares). Su envío a través de <b>${canal}</b> constituye autorización expresa, válida y comprobable para ejecutar las operaciones de esa sesión específica.</li>
-  <li>El mandato aplica exclusivamente a las operaciones de compra y venta de valores acordadas conforme al perfil de riesgo <b>${perfil}</b> del Inversionista. Para operaciones fuera del calendario ordinario o fuera del perfil de riesgo, se requerirá autorización expresa adicional del Inversionista antes de proceder.</li>
-  <li>El mandato no incluye en ningún supuesto la facultad de realizar retiros, transferencias o disposiciones de efectivo hacia cuenta alguna.</li>
-  <li>El Inversionista puede revocar el mandato en cualquier momento mediante aviso escrito al Mentor Patrimonial a través de los canales oficiales. La revocación no afecta las obligaciones económicas vigentes.</li>
-  <li>Los registros de comunicación entre ambas partes (${canal}) — incluyendo el envío del token en cada sesión — constituyen evidencia válida del mandato otorgado y las operaciones autorizadas.</li>
+  <li>Las recomendaciones entregadas en cada reporte semanal son orientativas, conforme al perfil de riesgo <b>${perfil}</b> del Inversionista y a la estrategia acordada. El Inversionista decide libremente si las sigue, en qué medida y en qué momento.</li>
+  <li>La decisión final y la ejecución material de cada operación de compra o venta corresponden exclusivamente al Inversionista, quien actúa con base en su propio criterio y bajo su propia responsabilidad.</li>
+  <li>El Mentor Patrimonial no garantiza que las operaciones se ejecuten en los precios o momentos exactos señalados en el reporte, al depender su colocación del propio Inversionista y de las condiciones de mercado al momento de colocarlas.</li>
+  <li>El Inversionista puede dar por terminado el servicio en cualquier momento mediante aviso escrito al Mentor Patrimonial a través de los canales oficiales, conforme a lo previsto en la Sección VII.</li>
 </ul>
 
 <h1>VI. Contraprestaciones y Esquema de Cobro</h1>
-<h2>6.1 Tabla de Planes y Tarifas</h2>
-<p>El plan aplicable al Inversionista se determina con base en su aportación semanal o mensual de inversión:</p>
+<h2>6.1 Diagnóstico y Plan Inicial</h2>
+<p>Pago único de <b>$1,499.00 MXN</b>, aplicable a todos los Inversionistas, conforme a lo descrito en la Sección 4.1. La primera mensualidad de gestión del Inversionista queda incluida en este pago.</p>
+
+<h2>6.2 Tabla de Niveles, Mensualidad y Bono de Éxito</h2>
+<p>El nivel aplicable al Inversionista se determina con base en su aportación mensual de inversión. La mensualidad y el porcentaje del bono de éxito anual corresponden al mismo nivel:</p>
 <table>
-  <thead><tr><th>Plan / Inversión Semanal</th><th>Mensualidad MXN</th><th>Presentación Inicial MXN</th></tr></thead>
+  <thead><tr><th>Nivel / Aportación Mensual</th><th>Mensualidad MXN</th><th>Bono de Éxito Anual</th></tr></thead>
   <tbody>
-    <tr${plan.cat==='Iniciación'?' class="hl"':''}><td>INICIACIÓN · $300–$649/sem.</td><td>$299</td><td>$500</td></tr>
-    <tr${plan.cat==='Básico'?' class="hl"':''}><td>BÁSICO · $650–$1,249/sem.</td><td>$499</td><td>$500</td></tr>
-    <tr${plan.cat==='Crecimiento'?' class="hl"':''}><td>CRECIMIENTO · $1,250–$2,499/sem.</td><td>$650</td><td>$650</td></tr>
-    <tr${plan.cat==='Avanzado'?' class="hl"':''}><td>AVANZADO · $2,500–$4,999/sem.</td><td>$899</td><td>$899</td></tr>
-    <tr${plan.cat==='Patrimonial'?' class="hl"':''}><td>PATRIMONIAL · $5,000+/sem.</td><td>7% anual s/ capital</td><td>$1,500</td></tr>
+    <tr${plan.cat==='Iniciación'?' class="hl"':''}><td>🌱 INICIACIÓN · $1,200–$2,500/mes</td><td>$499</td><td>12%</td></tr>
+    <tr${plan.cat==='Básico'?' class="hl"':''}><td>📈 BÁSICO · $2,504–$4,996/mes</td><td>$699</td><td>11%</td></tr>
+    <tr${plan.cat==='Crecimiento'?' class="hl"':''}><td>🚀 CRECIMIENTO · $5,000–$9,996/mes</td><td>$999</td><td>10%</td></tr>
+    <tr${plan.cat==='Avanzado'?' class="hl"':''}><td>🔥 AVANZADO · $10,000–$19,996/mes</td><td>$1,499</td><td>8%</td></tr>
+    <tr${plan.cat==='Patrimonial'?' class="hl"':''}><td>⛳ PATRIMONIAL · $20,000+/mes</td><td>$2,499</td><td>6%</td></tr>
   </tbody>
 </table>
-<p>Nota: Los Inversionistas con aportación semanal menor a $300 MXN no califican para el servicio mensual. El Mentor Patrimonial podrá contactarlos de forma personal para orientarlos y ofrecerles la Presentación Inicial.</p>
+<p>Precios sujetos a cambio sin previo aviso para contratos futuros; el presente contrato queda regido por los montos aquí pactados durante su vigencia.</p>
 
-<h2>6.2 Mensualidad Variable: Mecanismo de Cálculo</h2>
-<p>La mensualidad de Salvador Financiero es de naturaleza <b>VARIABLE</b>. Se recalcula cada mes con base en el capital total aportado por el Inversionista durante ese periodo, conforme al siguiente criterio:</p>
+<h2>6.3 Mensualidad Variable: Mecanismo de Cálculo</h2>
+<p>La mensualidad de Salvador Financiero es de naturaleza <b>VARIABLE</b>. Se recalcula cada mes con base en la aportación realizada por el Inversionista durante ese periodo, conforme al siguiente criterio:</p>
 <ul>
-  <li>Al cierre de cada mes, se sumará el capital total invertido por el Inversionista durante ese periodo (suma de todas las aportaciones realizadas). El resultado determinará la categoría aplicable y, por ende, la mensualidad correspondiente al mes siguiente.</li>
-  <li>Ejemplo ilustrativo: si el Inversionista aportó $300 MXN semanales durante 4 semanas, el capital mensual es $1,200 MXN, lo que corresponde a la categoría Iniciación ($299/mes). Si en un mes posterior aporta $500 semanales x 4 semanas = $2,000 MXN, sigue en Iniciación. Pero si aporta $1,400 semanales x 4 semanas = $5,600 MXN, cambia a la categoría Crecimiento ($650/mes).</li>
-  <li>El Inversionista acepta expresamente que la mensualidad puede incrementarse o reducirse mes a mes en función de su nivel de aportación, y que esto no constituye una modificación al contrato sino la aplicación del mecanismo variable pactado desde el inicio.</li>
-  <li>Cláusula de equidad: si el Inversionista reduce deliberadamente sus aportaciones en el mes previo a un corte mensual con el fin de pagar una mensualidad menor sin que ello refleje su capacidad real de inversión, el Mentor Patrimonial se reserva el derecho de aplicar el promedio de aportaciones de los últimos 3 meses como base de cálculo.</li>
-  <li>El Mentor Patrimonial notificará al Inversionista la categoría y mensualidad aplicable al inicio de cada mes, con base en el cálculo del mes anterior.</li>
-  <li>Aviso previo por reducción de capital o baja de categoría: si el Inversionista anticipa que su aportación mensual caerá por debajo del mínimo de su categoría actual, o que caerá por debajo de $300 MXN semanales (capital bajo), deberá notificarlo al Mentor Patrimonial con un mínimo de 30 (treinta) días naturales de anticipación. Si no se emite dicho aviso en tiempo y forma, la mensualidad del mes en curso se cobrará conforme a la categoría que haya correspondido al cierre del mes anterior, independientemente de las aportaciones reales realizadas. La falta de aviso no exime al Inversionista de la obligación de pago, y el servicio continuará activo y siendo cobrado hasta que se regularice la situación o se emita el aviso con la anticipación requerida.</li>
-  <li>En caso de que el Inversionista caiga en categoría Capital Bajo (menos de $300 MXN semanales) y no haya avisado con anticipación, el servicio mensual continuará activo hasta el término del mes en curso y se cobrará la mensualidad correspondiente a la última categoría activa. A partir del mes siguiente, el servicio quedará suspendido hasta que el Inversionista retome una aportación que califique para alguna categoría de servicio.</li>
+  <li>El corte se realiza dentro de los primeros 5 (cinco) días naturales de cada mes, sumando lo aportado por el Inversionista durante el mes inmediato anterior. El resultado determina el nivel aplicable y, por ende, la mensualidad a pagar.</li>
+  <li>Si en un mes el Inversionista aporta más, su mensualidad sube al nivel que le corresponda; si aporta menos, baja al nivel correspondiente.</li>
+  <li>Si el Inversionista no realiza ninguna aportación durante el mes, no se le cobrará mensualidad alguna por ese periodo.</li>
+  <li>Pagando después del día 5 del mes se aplicará un recargo único del 10% (diez por ciento) sobre la mensualidad correspondiente. Si al día 10 del mes el pago no se ha realizado, se pausarán los reportes semanales y las videollamadas hasta que el Inversionista regularice el pago.</li>
+  <li>El Mentor Patrimonial notificará al Inversionista el nivel y la mensualidad aplicable al inicio de cada mes, con base en el cálculo del mes anterior.</li>
 </ul>
 
-<h2>6.3 Datos de Inicio del Contrato</h2>
-<div class="lv"><b>Categoría inicial al momento de firma:</b><span>${plan.cat}</span></div>
-<div class="lv"><b>Mensualidad inicial referencial (MXN):</b><span>${plan.monto} (sujeta a ajuste mensual)</span></div>
-<div class="lv"><b>Presentación Inicial:</b><span>${g('presentacion')}</span></div>
+<h2>6.4 Datos de Inicio del Contrato</h2>
+<div class="lv"><b>Nivel inicial al momento de firma:</b><span>${plan.cat}</span></div>
+<div class="lv"><b>Mensualidad inicial referencial (MXN):</b><span>${plan.monto} (sujeta a ajuste mensual conforme a la Sección 6.3)</span></div>
+<div class="lv"><b>Bono de éxito aplicable al nivel inicial:</b><span>${plan.bono}%</span></div>
+<div class="lv"><b>Diagnóstico y Plan Inicial:</b><span>${g('presentacion')}</span></div>
 <div class="lv"><b>Método de pago:</b><span>${g('pago-metodo')}</span></div>
 <div class="lv"><b>Fecha de primer pago:</b><span>${pagoFecha}</span></div>
 
-<h2>6.4 Bono de Éxito Anual</h2>
-<p>Al cierre de cada año de servicio, se realizará un corte en la fecha pactada al inicio del contrato. Se calculará el rendimiento neto real generado sobre el capital total invertido que aparezca reflejado en la cuenta del bróker en dicha fecha. El Mentor Patrimonial tendrá derecho a cobrar una comisión sobre esa utilidad neta positiva, conforme a la siguiente tabla:</p>
-<table>
-  <thead><tr><th>Categoría</th><th>Capital Total al Corte Anual</th><th>Comisión sobre Utilidad Neta</th></tr></thead>
-  <tbody>
-    <tr><td>Iniciación</td><td>$5,000 – $49,999 MXN</td><td>15%</td></tr>
-    <tr><td>Básico</td><td>$50,000 – $249,999 MXN</td><td>13%</td></tr>
-    <tr><td>Crecimiento</td><td>$250,000 – $999,999 MXN</td><td>11%</td></tr>
-    <tr><td>Avanzado</td><td>$1,000,000 – $4,999,999 MXN</td><td>9%</td></tr>
-    <tr><td>Patrimonial</td><td>$5,000,000 MXN en adelante</td><td>8%</td></tr>
-  </tbody>
-</table>
-<p>La categoría aplicable se determinará con base en el capital total que aparezca en la cuenta al momento del corte anual.</p>
+<h2>6.5 Bono de Éxito Anual</h2>
+<p>El bono de éxito se calcula al cierre de cada año de servicio, en la fecha de corte pactada, únicamente sobre el rendimiento neto generado durante ese año en la cuenta del Inversionista — nunca sobre el capital aportado ni sobre el capital total en cuenta.</p>
 <ul>
-  <li>Independencia entre mensualidad y bono: la mensualidad y el bono de éxito anual son contraprestaciones completamente independientes. La mensualidad depende del nivel de aportación semanal o mensual del Inversionista. El bono anual depende del capital total reflejado en la cuenta del bróker al momento del corte anual, sin importar su origen: capital semilla inicial aportado antes o durante el servicio, aportaciones periódicas, rendimientos acumulados o cualquier combinación de estos. Todo el capital presente en la cuenta al corte entra en la base de cálculo del bono, sin excepción.</li>
-  <li>Si al corte anual el portafolio no registra rendimiento neto positivo, no se cobrará bono de éxito en ese periodo.</li>
-  <li>El bono se calculará sobre la utilidad neta real, descontando comisiones del bróker y gastos directamente asociados a las operaciones ejecutadas durante el periodo.</li>
+  <li>El porcentaje del bono corresponde al nivel del Inversionista conforme a la tabla de la Sección 6.2, determinado con base en su aportación mensual promedio durante el año que se cierra.</li>
+  <li>Si al corte anual el portafolio no registra rendimiento neto positivo, no se cobrará bono de éxito en ese periodo. Sin rendimiento, no hay bono.</li>
+  <li>El bono se calculará sobre la utilidad neta real generada en el año, descontando comisiones del bróker y gastos directamente asociados a las operaciones realizadas durante el periodo.</li>
   <li>La fecha exacta del corte anual es: <b>${corteFecha}</b>. Esta fecha queda fija desde el inicio del contrato y no podrá modificarse de manera unilateral.</li>
-  <li>Integridad del corte: el capital de referencia para calcular el bono será el saldo reflejado en la cuenta del bróker en la fecha de corte pactada. Retiros realizados por el Inversionista dentro de los 30 días naturales previos a la fecha de corte serán considerados en el cálculo como si el capital aún estuviera invertido, garantizando la equidad del esquema. Ambas partes aceptan este criterio expresamente al firmar este contrato.</li>
-  <li>El pago del bono se realizará dentro de los 15 (quince) días naturales siguientes al corte, previa presentación del estado de cuenta del bróker como comprobante.</li>
+  <li>El Inversionista decide la forma de pago del bono: ya sea vendiendo parte de su posición en la cuenta, o cubriéndolo por una vía separada, dentro de los 15 (quince) días naturales siguientes al corte, previa presentación del estado de cuenta del bróker como comprobante del rendimiento generado.</li>
 </ul>
 
-<h2>6.5 Condiciones Generales de Pago</h2>
+<h2>6.6 Condiciones Generales de Pago</h2>
 <ul>
-  <li>La mensualidad deberá cubrirse dentro de los primeros 5 (cinco) días naturales de cada mes.</li>
-  <li>El incumplimiento en el pago por más de 15 (quince) días naturales faculta al Mentor Patrimonial a suspender el servicio hasta regularización del adeudo.</li>
+  <li>La mensualidad deberá cubrirse dentro de los primeros 5 (cinco) días naturales de cada mes; de lo contrario aplica lo señalado en la Sección 6.3 (recargo del 10% después del día 5, pausa del servicio a partir del día 10).</li>
   <li>No se realizarán reembolsos de mensualidades ya iniciadas, salvo incumplimiento imputable al Mentor Patrimonial.</li>
 </ul>
 
@@ -484,30 +476,30 @@
 <h2>8.1 Declaraciones del Mentor Patrimonial</h2>
 <ul>
   <li>Que prestará sus servicios con diligencia, buena fe y máxima transparencia.</li>
-  <li>Que ejecutará únicamente las operaciones acordadas con el Inversionista y dentro del horario pactado en cada sesión.</li>
+  <li>Que no solicitará, recibirá, almacenará ni tendrá acceso en ningún momento a las credenciales, contraseñas o tokens de acceso a la cuenta del Inversionista, y que no ejecutará por sí mismo operación alguna en dicha cuenta.</li>
   <li>Que no tiene conflicto de interés con ninguna casa de bolsa, fondo de inversión o emisora al momento de la firma de este contrato.</li>
-  <li>Que mantendrá estricta confidencialidad sobre los datos personales, financieros y de acceso del Inversionista, conforme al Aviso de Privacidad de Salvador Financiero (LFPDPPP).</li>
-  <li>Que no almacenará ni compartirá con terceros las credenciales ni tokens de acceso del Inversionista.</li>
+  <li>Que mantendrá estricta confidencialidad sobre los datos personales y financieros del Inversionista, conforme al Aviso de Privacidad de Salvador Financiero (LFPDPPP).</li>
+  <li>Que no promete ni garantiza rendimientos de ningún tipo; toda proyección o simulación compartida con el Inversionista tiene fines ilustrativos y no constituye garantía alguna.</li>
 </ul>
 <h2>8.2 Declaraciones y obligaciones del Inversionista</h2>
 <ul>
-  <li>Que ha comprendido que el servicio incluye la gestión operativa de compra y venta de valores bajo su mandato expreso, y que no implica captación de recursos ni retiro de fondos.</li>
+  <li>Que ha comprendido que el servicio contratado es de asesoría y estrategia de inversión, que su cuenta permanece siempre a su nombre y bajo su control exclusivo, y que es él/ella quien fondea, decide y ejecuta cada operación en su propia cuenta.</li>
   <li>Que es mayor de 18 (dieciocho) años de edad y tiene plena capacidad legal para contratar.</li>
-  <li>Que asume plena responsabilidad sobre los riesgos inherentes a la inversión bursátil, entendiendo que los rendimientos pasados no garantizan rendimientos futuros.</li>
+  <li>Que asume plena responsabilidad sobre los riesgos inherentes a la inversión bursátil y sobre la ejecución de sus propias operaciones, entendiendo que los rendimientos pasados no garantizan rendimientos futuros.</li>
   <li>Que los datos proporcionados en el cuestionario de perfil de riesgo y en este contrato son verídicos y completos.</li>
-  <li>Que se compromete a estar disponible en el horario acordado para proporcionar el token de acceso en cada sesión operativa.</li>
+  <li>Que se compromete a revisar el reporte semanal y, si decide seguirlo, a colocar las órdenes correspondientes en su propia cuenta y a compartir la confirmación al Mentor Patrimonial para fines de seguimiento.</li>
   <li>Que leyó, comprendió y aceptó los Términos y Condiciones y el Aviso de Privacidad disponibles en el sitio web de Salvador Financiero.</li>
 </ul>
 
 <h1>IX. Limitación de Responsabilidad</h1>
-<p>El Mentor Patrimonial no será responsable por pérdidas, minusvalías o resultados financieros adversos derivados de: (i) variaciones del mercado no previstas; (ii) información incorrecta o desactualizada proporcionada por el Inversionista; (iii) indisponibilidad de plataformas de terceros (bróker); (iv) cambios en la legislación fiscal o financiera; ni (v) circunstancias de caso fortuito o fuerza mayor.</p>
-<p>Las operaciones de compra y venta de valores se ejecutan bajo mandato expreso del Inversionista. La responsabilidad del Mentor Patrimonial se limita a ejecutar dichas operaciones de acuerdo con la estrategia pactada y dentro del horario acordado.</p>
+<p>El Mentor Patrimonial no será responsable por pérdidas, minusvalías o resultados financieros adversos derivados de: (i) variaciones del mercado no previstas; (ii) información incorrecta o desactualizada proporcionada por el Inversionista; (iii) indisponibilidad de plataformas de terceros (bróker); (iv) cambios en la legislación fiscal o financiera; (v) circunstancias de caso fortuito o fuerza mayor; ni (vi) la decisión del Inversionista de seguir, modificar, retrasar o no seguir las recomendaciones del reporte semanal.</p>
+<p>Las operaciones de compra y venta de valores son ejecutadas en todo momento por el propio Inversionista, en su propia cuenta y con sus propias credenciales. La responsabilidad del Mentor Patrimonial se limita a la calidad y oportunidad del análisis y las recomendaciones entregadas conforme a la estrategia pactada, y no se extiende a la ejecución, que corresponde exclusivamente al Inversionista. El Mentor Patrimonial no garantiza rendimientos de ningún tipo.</p>
 
 <h1>X. Confidencialidad y Protección de Datos Personales</h1>
 <p>El tratamiento de los datos personales del Inversionista se realizará conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), su Reglamento, y el Aviso de Privacidad de Salvador Financiero, disponible en:</p>
 <p style="text-align:center;color:#5a7a4a;font-family:monospace;margin:8px 0;">salvadorfinanciero.com/aviso-de-privacidad.html</p>
 <p>El Inversionista podrá ejercer sus derechos ARCO (Acceso, Rectificación, Cancelación y Oposición) contactando a info.salvadorfinanciero@gmail.com. La respuesta se emitirá en un plazo máximo de 20 días hábiles.</p>
-<p>Los datos financieros y de acceso (tokens) del Inversionista serán tratados con el máximo nivel de confidencialidad y no serán almacenados ni compartidos con terceros bajo ninguna circunstancia.</p>
+<p>El Mentor Patrimonial no solicita, recibe ni almacena en ningún momento las credenciales o datos de acceso a la cuenta del Inversionista en el bróker. Los datos financieros que el Inversionista comparta con fines de seguimiento y ajuste de estrategia serán tratados con el máximo nivel de confidencialidad y no serán compartidos con terceros bajo ninguna circunstancia.</p>
 
 <h1>XI. Propiedad Intelectual</h1>
 <p>Todos los análisis, modelos, simulaciones, materiales educativos y entregables elaborados por el Mentor Patrimonial para el Inversionista son de uso exclusivo y personal de este último. El Inversionista no podrá reproducirlos, distribuirlos ni comercializarlos sin autorización escrita previa de Salvador Financiero.</p>
@@ -520,7 +512,7 @@
   <li>Este contrato constituye el acuerdo íntegro entre las partes respecto de su objeto y deja sin efecto cualquier negociación o acuerdo previo sobre la misma materia.</li>
   <li>Cualquier modificación deberá constar por escrito y estar firmada por ambas partes para ser válida.</li>
   <li>La nulidad de alguna cláusula no afecta la validez del resto del contrato.</li>
-  <li>Las comunicaciones por ${canal} tienen plena validez para los avisos, autorizaciones y mandatos previstos en este contrato.</li>
+  <li>Las comunicaciones por ${canal} tienen plena validez para los avisos y notificaciones previstos en este contrato.</li>
   <li>Se elaboran dos ejemplares de idéntico tenor y valor legal, quedando uno en poder de cada parte.</li>
 </ul>
 
@@ -542,7 +534,7 @@
   </div>
   <div class="doc-footer">
     <div class="doc-footer-brand">SALVADOR <span>FINANCIERO</span></div>
-    <div class="doc-footer-note">Salvador Financiero no es casa de bolsa ni asesor certificado CNBV/AMIB.<br>Las operaciones se realizan bajo mandato expreso del Inversionista.</div>
+    <div class="doc-footer-note">Salvador Financiero no es casa de bolsa ni asesor certificado CNBV/AMIB.<br>El Inversionista opera siempre su propia cuenta; el servicio es de asesoría y estrategia.</div>
   </div>
 </div>
 

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
 <meta name="theme-color" content="#1c3a1e">
@@ -184,6 +187,7 @@
 </head>
 <body>
 
+
 <nav>
   <a href="index.html" class="nav-logo">Salvador <span>Financiero</span></a>
   <a href="index.html" class="nav-back">← Regresar al inicio</a>
@@ -216,7 +220,7 @@
       <div class="inversion-selector" id="inv-selector">
         <button class="inv-btn" data-val="1000">$1,000</button>
         <button class="inv-btn " data-val="1200">$1,200</button>
-        <button class="inv-btn" data-val="2000">$2,000</button>
+        <button class="inv-btn active" data-val="2000">$2,000</button>
         <button class="inv-btn" data-val="2500">$2,500</button>
         <button class="inv-btn" data-val="5000">$5,000</button>
         <button class="inv-btn" data-val="8000">$8,000</button>
@@ -336,8 +340,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
   const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
-  let capital = 0, mensual = 0, tasa = 5, anos = 5;
-  let zoomDesde = 0, zoomHasta = 15;
+  let capital = 1000, mensual = 2000, tasa = 5, anos = 5;
+  let zoomDesde = 0, zoomHasta = 5;
   let chart;
   let fullData = { labels: [], dA: [], dT: [], dI: [] };
 
@@ -493,6 +497,11 @@
     document.getElementById('display-anos').innerHTML = anos + ' <span>año' + (anos > 1 ? 's' : '') + '</span>';
     calcular(); // calcular() ya pone zoomDesde=0, zoomHasta=anos
   });
+
+  // Inicialización — asegura que el pie y los resultados coincidan con los sliders desde la primera carga
+  updateCapitalDisplay();
+  updateMensualDisplay();
+  calcular();
 
   // Capital personalizado
   function applyCustomCapital(){ const v = parseInt(document.getElementById('custom-capital').value); if(!isNaN(v) && v >= 0){ capital = v; updateCapitalDisplay(); calcular(); } }
