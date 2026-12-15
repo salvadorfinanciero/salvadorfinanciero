@@ -454,9 +454,9 @@
         </thead>
         <tbody>
           <tr id="tier-iniciacion"><td>🌱 Iniciación</td><td>$500 – $624</td><td>$2,000 – $2,499</td><td>$499/mes</td><td>12%</td></tr>
-          <tr id="tier-basico"><td>📈 Básico</td><td>$626 – $1,249</td><td>$2,504 – $4,996</td><td>$699/mes</td><td>11%</td></tr>
-          <tr id="tier-crecimiento"><td>🚀 Crecimiento</td><td>$1,250 – $2,499</td><td>$5,000 – $9,996</td><td>$999/mes</td><td>10%</td></tr>
-          <tr id="tier-avanzado"><td>🔥 Avanzado</td><td>$2,500 – $4,999</td><td>$10,000 – $19,996</td><td>$1,499/mes</td><td>8%</td></tr>
+          <tr id="tier-basico"><td>📈 Básico</td><td>$625 – $1,249</td><td>$2,500 – $4,999</td><td>$699/mes</td><td>11%</td></tr>
+          <tr id="tier-crecimiento"><td>🚀 Crecimiento</td><td>$1,250 – $2,499</td><td>$5,000 – $9,999</td><td>$999/mes</td><td>10%</td></tr>
+          <tr id="tier-avanzado"><td>🔥 Avanzado</td><td>$2,500 – $4,999</td><td>$10,000 – $19,999</td><td>$1,499/mes</td><td>8%</td></tr>
           <tr id="tier-patrimonial"><td>⛳ Patrimonial</td><td>$5,000+</td><td>$20,000+</td><td>$2,499/mes</td><td>6%</td></tr>
         </tbody>
       </table>
@@ -552,14 +552,11 @@
 
   <div class="edu-price-row reveal">
     <div class="edu-price-pill hi">
-      <div class="edu-price-lbl">Ya eres cliente de Portafolio</div>
-      <div class="edu-price-val">$500<span>/hora</span></div>
-    </div>
-    <div class="edu-price-pill">
-      <div class="edu-price-lbl">Sesión independiente</div>
-      <div class="edu-price-val">$750<span>/hora</span></div>
+      <div class="edu-price-lbl">Por sesión</div>
+      <div class="edu-price-val">$499<span>–$999</span></div>
     </div>
   </div>
+  <p class="edu-quote reveal" style="margin-top:4px;font-size:0.68rem;opacity:0.8;">El precio exacto depende del tema y de tu caso — se confirma antes de agendar.</p>
 
   <p class="edu-quote reveal">El objetivo no es que dependas de mí para siempre — es que cada vez sepas más sobre tu propio dinero.</p>
 </section>
@@ -697,24 +694,19 @@
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAll(); });
   })();
 
-  // Botón "Ver el desglose completo de precios" — protegido con contraseña, mismo patrón que Independencia ×150
+  // Botón "Ver el desglose completo de precios" — toggle simple, sin contraseña (es el precio oficial, público)
   (function() {
     var btn = document.getElementById('verMasPreciosBtn');
     var panel = document.getElementById('preciosBreakdown');
     if (!btn || !panel) return;
-    var unlocked = false;
     btn.addEventListener('click', function() {
-      if (unlocked) {
-        var isOpen = panel.style.display === 'block';
-        panel.style.display = isOpen ? 'none' : 'block';
-        btn.textContent = isOpen ? 'Ver el desglose completo de precios →' : 'Ocultar desglose ↑';
-        return;
-      }
-      var pass = prompt('Contraseña para ver el desglose completo:');
-      if (pass && pass.trim().toLowerCase() === 'sf29') {
-        unlocked = true;
-        panel.style.display = 'block';
-        btn.textContent = 'Ocultar desglose ↑';
+      var isOpen = panel.style.display === 'block';
+      panel.style.display = isOpen ? 'none' : 'block';
+      btn.textContent = isOpen ? 'Ver el desglose completo de precios →' : 'Ocultar desglose ↑';
+      if (!isOpen) {
+        requestAnimationFrame(function() {
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
       }
     });
   })();
@@ -732,7 +724,7 @@
 
     var TIERS = [
       { min: 500,  max: 624,      fee: 499,  key: 'iniciacion',  label: '🌱 Iniciación' },
-      { min: 626,  max: 1249,     fee: 699,  key: 'basico',      label: '📈 Básico' },
+      { min: 625,  max: 1249,     fee: 699,  key: 'basico',      label: '📈 Básico' },
       { min: 1250, max: 2499,     fee: 999,  key: 'crecimiento', label: '🚀 Crecimiento' },
       { min: 2500, max: 4999,     fee: 1499, key: 'avanzado',    label: '🔥 Avanzado' },
       { min: 5000, max: Infinity, fee: 2499, key: 'patrimonial', label: '⛳ Patrimonial' }
@@ -765,6 +757,7 @@
       highlightTier(tier.key);
       window.__sfPortafolioCalc = { mensual: mensual, fee: tier.fee, label: tier.label };
       result.innerHTML =
+        '<div class="calc-tier-name" style="font-family:\'DM Mono\',monospace;font-size:0.72rem;letter-spacing:0.08em;color:var(--sage);text-transform:uppercase;margin-bottom:8px;">Tu nivel: ' + tier.label + '</div>' +
         '<div class="calc-result">' +
           '<div class="calc-item"><div class="calc-lbl">Aportarías al mes</div><div class="calc-val">' + fmt(mensual) + '</div></div>' +
           '<div class="calc-item hi"><div class="calc-lbl">Tu mensualidad</div><div class="calc-val">' + fmt(tier.fee) + '</div></div>' +

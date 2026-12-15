@@ -792,6 +792,9 @@
       <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:1.05rem;color:var(--forest);line-height:1.72;margin-bottom:24px;padding-left:14px;border-left:3px solid var(--sage);" id="res-meaning">—</div>
       <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--soft);margin-bottom:12px;">Tipos de instrumentos que podrían encajar contigo</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;" id="res-tags"></div>
+      <div id="res-planSemilla-note" style="display:none;background:var(--cream);border:1.5px dashed var(--sage);border-radius:12px;padding:20px;font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--mid);line-height:1.8;">
+        🌱 Gestión de Portafolio inicia en <strong style="color:var(--forest);">$500 a la semana</strong> de aportación. Para tu caso, la ruta recomendada es el <strong style="color:var(--forest);">Plan Semilla</strong>: tu diagnóstico y tu plan inicial, aportas a tu ritmo y me consultas por sesión cuando lo necesites — y en cuanto tu aportación llegue a $500/semana, pasas a Gestión.
+      </div>
     </div>
     <div id="infoBlock">
     <div style="background:var(--white);border:1.5px solid var(--rule);border-top:none;padding:32px;">
@@ -1089,6 +1092,12 @@ function calcular() {
   var imgEl = document.getElementById('res-profile-img');
 
   if (greetEl) greetEl.textContent = 'Hola, ' + state.nombres + ' — este es tu perfil';
+
+  var planSemillaNote = document.getElementById('res-planSemilla-note');
+  if (planSemillaNote) {
+    var aportaMenosDe500 = state.semanal === 'Menos de $500 MXN semanales' || state.comprometida === 'Menos de $500 MXN semanales';
+    planSemillaNote.style.display = aportaMenosDe500 ? 'block' : 'none';
+  }
   if (profEl) profEl.textContent = profile;
   if (meanEl) meanEl.textContent = meaning;
 

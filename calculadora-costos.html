@@ -247,6 +247,11 @@
       </div>
     </div>
 
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.72rem;color:rgba(28,58,30,0.65);margin:4px 0 10px;cursor:pointer;">
+      <input type="checkbox" id="chk-primer-mes" onchange="calcMensual()" style="margin-top:2px;">
+      <span>Es el primer mes de este cliente — su Diagnóstico + Plan Inicial ($1,499) ya incluye la mensualidad de este mes.</span>
+    </label>
+
     <div id="res-mensual" class="result hidden"></div>
 
     <div class="ref-table">
@@ -307,7 +312,7 @@
         <select id="sel-servicio" onchange="onServicioChange()">
           <option value="diagnostico_portafolio">📈 Diagnóstico + Plan Inicial (Portafolio) · $1,499</option>
           <option value="diagnostico">🧭 Diagnóstico Patrimonial</option>
-          <option value="educacion">📚 Educación Financiera (1 hora)</option>
+          <option value="educacion">📚 Educación Financiera (por sesión)</option>
           <option value="asesoria">💬 Asesoría</option>
           <option value="fiscal">📄 Trámites y Asesoría Fiscal</option>
           <option value="empresas">🏢 Empresas y Emprendedores</option>
@@ -385,7 +390,7 @@
   const catalogoServicios = {
     diagnostico_portafolio: { label: '📈 Diagnóstico + Plan Inicial (Portafolio)', precio: () => 1499, hint: 'Pago único, para todo nuevo cliente de Gestión de Portafolio — incluye su primera mensualidad.' },
     diagnostico: { label: '🧭 Diagnóstico Patrimonial', precio: () => 750, hint: 'Precio fijo por paquete de diagnóstico.' },
-    educacion:   { label: '📚 Educación Financiera (1 hora)', precio: () => (estadoMensual && estadoMensual.califica) ? 500 : 750, hint: () => (estadoMensual && estadoMensual.califica) ? 'Ya es cliente de Portafolio — tarifa preferencial $500/hora.' : 'No es cliente de Portafolio — tarifa independiente $750/hora.' },
+    educacion:   { label: '📚 Educación Financiera (por sesión)', precio: () => '', hint: 'Rango $499–$999 por sesión, según el tema y el caso. Igual para todos — escribe el monto acordado.' },
     asesoria:    { label: '💬 Asesoría', precio: () => 750, hint: 'Precio base de asesoría — ajústalo o usa el descuento si fue una sesión especial.' },
     fiscal:      { label: '📄 Trámites y Asesoría Fiscal', precio: () => '', hint: 'Sin precio fijo — se cotiza según el caso. Escríbelo manualmente.' },
     empresas:    { label: '🏢 Empresas y Emprendedores', precio: () => '', hint: 'Sin precio fijo — se cotiza según el caso. Escríbelo manualmente.' },
@@ -552,10 +557,16 @@
       return;
     }
 
-    const mensualMonto = fmt(plan.mensual);
-    const mensualHTML = `<div><div class="r-label">Mensualidad a cobrar</div><div class="r-value accent">${fmt(plan.mensual)}</div><div class="r-sub">MXN este mes</div></div>`;
+    const esPrimerMes = document.getElementById('chk-primer-mes')?.checked;
+    const montoACobrar = esPrimerMes ? 0 : plan.mensual;
+    const mensualMonto = fmt(montoACobrar);
+    const mensualHTML = esPrimerMes
+      ? `<div><div class="r-label">Mensualidad a cobrar</div><div class="r-value accent">$0</div><div class="r-sub">Incluida en el Diagnóstico + Plan Inicial ($1,499)</div></div>`
+      : `<div><div class="r-label">Mensualidad a cobrar</div><div class="r-value accent">${fmt(plan.mensual)}</div><div class="r-sub">MXN este mes</div></div>`;
 
-    const btnAdd = `<button class="btn-add" onclick="agregarAlCarrito('📈 Gestión de Portafolio — ${plan.label}', 'Mensualidad · equiv. ${fmt(Math.round(semEq))}/sem', ${plan.mensual})">+ Agregar al ticket</button>`;
+    const btnAdd = esPrimerMes
+      ? `<div class="result-desc" style="margin-top:8px;color:#a03232;">No agregues la mensualidad al ticket este mes — ya va incluida en el Diagnóstico + Plan Inicial. Agrega solo el Diagnóstico desde "Otros Servicios" por $1,499.</div>`
+      : `<button class="btn-add" onclick="agregarAlCarrito('📈 Gestión de Portafolio — ${plan.label}', 'Mensualidad · equiv. ${fmt(Math.round(semEq))}/sem', ${plan.mensual})">+ Agregar al ticket</button>`;
 
     el.innerHTML = `
       <div class="result-category">${plan.label}</div>

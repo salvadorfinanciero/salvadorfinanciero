@@ -164,10 +164,11 @@
         <label>Plan / Categoría inicial <span class="req">*</span></label>
         <select id="plan" onchange="autoMensual()">
           <option value="">— Selecciona —</option>
+          <option value="Plan Semilla|0|0">🌱 Plan Semilla · Diagnóstico $1,499 (pago único) · sin mensualidad · asesorías $325/sesión</option>
           <option value="Iniciación|499|12">Iniciación · $2,000–$2,499/mes → $499/mes · bono 12%</option>
-          <option value="Básico|699|11">Básico · $2,504–$4,996/mes → $699/mes · bono 11%</option>
-          <option value="Crecimiento|999|10">Crecimiento · $5,000–$9,996/mes → $999/mes · bono 10%</option>
-          <option value="Avanzado|1499|8">Avanzado · $10,000–$19,996/mes → $1,499/mes · bono 8%</option>
+          <option value="Básico|699|11">Básico · $2,500–$4,999/mes → $699/mes · bono 11%</option>
+          <option value="Crecimiento|999|10">Crecimiento · $5,000–$9,999/mes → $999/mes · bono 10%</option>
+          <option value="Avanzado|1499|8">Avanzado · $10,000–$19,999/mes → $1,499/mes · bono 8%</option>
           <option value="Patrimonial|2499|6">Patrimonial · $20,000+/mes → $2,499/mes · bono 6%</option>
         </select>
         <div class="plan-preview" id="plan-preview">
@@ -240,8 +241,12 @@
   function autoMensual(){
     const sel=g('plan'); const preview=document.getElementById('plan-preview'); const val=document.getElementById('plan-preview-val');
     if(!sel){preview.classList.remove('visible');return;}
-    const[,monto,bono]=sel.split('|');
-    val.textContent=`$${parseInt(monto).toLocaleString('es-MX')} MXN / mes · bono de éxito ${bono}%`;
+    const[cat,monto,bono]=sel.split('|');
+    if (cat === 'Plan Semilla') {
+      val.textContent = 'Sin mensualidad de gestión · asesorías individuales $325/sesión (15 a 30 min)';
+    } else {
+      val.textContent=`$${parseInt(monto).toLocaleString('es-MX')} MXN / mes · bono de éxito ${bono}%`;
+    }
     preview.classList.add('visible');
   }
   const required=['nombres','apellidos','edad','telefono','correo','regimen','broker','canal','perfil','puntaje','plan','pago-metodo','pago-fecha','corte-fecha','firma-fecha','estado'];
@@ -258,6 +263,9 @@
   function planInfo(){
     const raw=g('plan'); if(!raw)return{cat:'_______________',monto:'_______________',bono:'___'};
     const[cat,monto,bono]=raw.split('|');
+    if (cat === 'Plan Semilla') {
+      return{cat:'Plan Semilla', monto:'No aplica — sin mensualidad de gestión', bono:'No aplica'};
+    }
     return{cat,monto:`$${parseInt(monto).toLocaleString('es-MX')} MXN`,bono};
   }
 
@@ -265,6 +273,7 @@
     if(!validate()){document.querySelector('.field.error')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
     const nombre=`${g('nombres')} ${g('apellidos')}`;
     const plan=planInfo();
+    const esPlanSemilla = plan.cat === 'Plan Semilla';
     const firmaFecha=fmtFecha(g('firma-fecha'));
     const pagoFecha=fmtFecha(g('pago-fecha'));
     const corteFecha=fmtFecha(g('corte-fecha'));
@@ -377,7 +386,15 @@
 </ul>
 <p>Costo del Diagnóstico y Plan Inicial: <b>$1,499.00 MXN</b>, pago único. <b>La primera mensualidad de gestión del Inversionista va incluida en este pago.</b> Estado de pago: <b>${g('presentacion')}</b>.</p>
 
-<h2>4.2 Mensualidad de Gestión — Modelo de Asesoría Estratégica</h2>
+<h2>4.2 ${esPlanSemilla ? 'Plan Semilla — Sin Mensualidad de Gestión' : 'Mensualidad de Gestión — Modelo de Asesoría Estratégica'}</h2>
+${esPlanSemilla ? `
+<p>El Inversionista de Plan Semilla aporta a su propia cuenta a su propio ritmo, sin que exista una mensualidad de gestión ni un reporte semanal de precios de entrada. El Plan Semilla está dirigido a Inversionistas cuya aportación semanal todavía no alcanza el mínimo de $500.00 MXN requerido para Gestión de Portafolio.</p>
+<ul>
+  <li>El Inversionista recibe un reporte mensual simple de su avance, sin proyecciones de interés compuesto.</li>
+  <li>Cuando el Inversionista requiere orientación puntual, puede agendar una <b>Asesoría Individual</b>, de 15 (quince) a 30 (treinta) minutos, con un costo de <b>$325.00 MXN por sesión</b>, sujeta a disponibilidad del Mentor Patrimonial. El acompañamiento en vivo para la colocación de órdenes aplica únicamente durante la sesión pagada por el Inversionista.</li>
+  <li>En cuanto la aportación semanal del Inversionista alcance los $500.00 MXN (equivalente a $2,000.00 MXN mensuales), el Inversionista podrá migrar a Gestión de Portafolio en el nivel Iniciación, mediante la suscripción de un nuevo contrato o adenda al presente.</li>
+</ul>
+` : `
 <p>A partir del Diagnóstico y Plan Inicial, el acompañamiento mensual del Mentor Patrimonial funciona de la siguiente manera: el dinero del Inversionista permanece siempre en su propia cuenta, y es el propio Inversionista quien decide y ejecuta cada operación.</p>
 <ul>
   <li>Se arma el plan de inversión del Inversionista según su objetivo, su horizonte y su perfil de riesgo.</li>
@@ -394,6 +411,7 @@
   <li>Monitoreo del mercado y análisis del portafolio del Inversionista, con ajuste de estrategia cuando las condiciones lo requieran.</li>
 </ul>
 <p><b>Extra opcional — Sesión acompañada de ejecución ($325 MXN):</b> para el Inversionista que no tiene tiempo de colocar sus órdenes por su cuenta, el Mentor Patrimonial ofrece una sesión de 30 minutos, de lunes a viernes, con inicio entre las 11:00 y las 14:00, sujeta a disponibilidad, en la que el Inversionista comparte su pantalla y ambos programan juntos los puntos de entrada en la cuenta del Inversionista. En todos los casos, es el propio Inversionista quien coloca la orden desde su sesión, con sus propias credenciales.</p>
+`}
 
 <h2>4.3 Limitaciones Operativas Expresas</h2>
 <p>En ningún caso el Mentor Patrimonial podrá ni realizará las siguientes acciones:</p>
@@ -415,20 +433,23 @@
 <p>Pago único de <b>$1,499.00 MXN</b>, aplicable a todos los Inversionistas, conforme a lo descrito en la Sección 4.1. La primera mensualidad de gestión del Inversionista queda incluida en este pago.</p>
 
 <h2>6.2 Tabla de Niveles, Mensualidad y Bono de Éxito</h2>
-<p>El nivel aplicable al Inversionista se determina con base en su aportación mensual de inversión. La mensualidad y el porcentaje del bono de éxito anual corresponden al mismo nivel:</p>
+<p>${esPlanSemilla ? 'El Inversionista de Plan Semilla no se encuentra sujeto a mensualidad de gestión ni a la tabla de niveles. La siguiente tabla se incluye únicamente como referencia, para el supuesto en que el Inversionista migre a Gestión de Portafolio conforme crezca su aportación:' : 'El nivel aplicable al Inversionista se determina con base en su aportación mensual de inversión. La mensualidad y el porcentaje del bono de éxito anual corresponden al mismo nivel:'}</p>
 <table>
   <thead><tr><th>Nivel / Aportación Mensual</th><th>Mensualidad MXN</th><th>Bono de Éxito Anual</th></tr></thead>
   <tbody>
     <tr${plan.cat==='Iniciación'?' class="hl"':''}><td>🌱 INICIACIÓN · $2,000–$2,499/mes</td><td>$499</td><td>12%</td></tr>
-    <tr${plan.cat==='Básico'?' class="hl"':''}><td>📈 BÁSICO · $2,504–$4,996/mes</td><td>$699</td><td>11%</td></tr>
-    <tr${plan.cat==='Crecimiento'?' class="hl"':''}><td>🚀 CRECIMIENTO · $5,000–$9,996/mes</td><td>$999</td><td>10%</td></tr>
-    <tr${plan.cat==='Avanzado'?' class="hl"':''}><td>🔥 AVANZADO · $10,000–$19,996/mes</td><td>$1,499</td><td>8%</td></tr>
+    <tr${plan.cat==='Básico'?' class="hl"':''}><td>📈 BÁSICO · $2,500–$4,999/mes</td><td>$699</td><td>11%</td></tr>
+    <tr${plan.cat==='Crecimiento'?' class="hl"':''}><td>🚀 CRECIMIENTO · $5,000–$9,999/mes</td><td>$999</td><td>10%</td></tr>
+    <tr${plan.cat==='Avanzado'?' class="hl"':''}><td>🔥 AVANZADO · $10,000–$19,999/mes</td><td>$1,499</td><td>8%</td></tr>
     <tr${plan.cat==='Patrimonial'?' class="hl"':''}><td>⛳ PATRIMONIAL · $20,000+/mes</td><td>$2,499</td><td>6%</td></tr>
   </tbody>
 </table>
 <p>Precios sujetos a cambio sin previo aviso para contratos futuros; el presente contrato queda regido por los montos aquí pactados durante su vigencia.</p>
 
-<h2>6.3 Mensualidad Variable: Mecanismo de Cálculo</h2>
+<h2>6.3 ${esPlanSemilla ? 'Cobro de Asesorías Individuales' : 'Mensualidad Variable: Mecanismo de Cálculo'}</h2>
+${esPlanSemilla ? `
+<p>El Inversionista de Plan Semilla no paga mensualidad de gestión. Cada Asesoría Individual que el Inversionista agende se cobra de forma independiente, a razón de $325.00 MXN por sesión, previo a su realización.</p>
+` : `
 <p>La mensualidad de Salvador Financiero es de naturaleza <b>VARIABLE</b>. Se recalcula cada mes con base en la aportación realizada por el Inversionista durante ese periodo, conforme al siguiente criterio:</p>
 <ul>
   <li>El corte se realiza dentro de los primeros 5 (cinco) días naturales de cada mes, sumando lo aportado por el Inversionista durante el mes inmediato anterior. El resultado determina el nivel aplicable y, por ende, la mensualidad a pagar.</li>
@@ -437,16 +458,20 @@
   <li>Pagando después del día 5 del mes se aplicará un recargo único del 10% (diez por ciento) sobre la mensualidad correspondiente. Si al día 10 del mes el pago no se ha realizado, se pausarán los reportes semanales y las videollamadas hasta que el Inversionista regularice el pago.</li>
   <li>El Mentor Patrimonial notificará al Inversionista el nivel y la mensualidad aplicable al inicio de cada mes, con base en el cálculo del mes anterior.</li>
 </ul>
+`}
 
 <h2>6.4 Datos de Inicio del Contrato</h2>
 <div class="lv"><b>Nivel inicial al momento de firma:</b><span>${plan.cat}</span></div>
-<div class="lv"><b>Mensualidad inicial referencial (MXN):</b><span>${plan.monto} (sujeta a ajuste mensual conforme a la Sección 6.3)</span></div>
-<div class="lv"><b>Bono de éxito aplicable al nivel inicial:</b><span>${plan.bono}%</span></div>
+<div class="lv"><b>Mensualidad inicial referencial (MXN):</b><span>${esPlanSemilla ? 'No aplica — sin mensualidad de gestión' : plan.monto + ' (sujeta a ajuste mensual conforme a la Sección 6.3)'}</span></div>
+<div class="lv"><b>Bono de éxito aplicable al nivel inicial:</b><span>${esPlanSemilla ? 'No aplica' : plan.bono + '%'}</span></div>
 <div class="lv"><b>Diagnóstico y Plan Inicial:</b><span>${g('presentacion')}</span></div>
 <div class="lv"><b>Método de pago:</b><span>${g('pago-metodo')}</span></div>
 <div class="lv"><b>Fecha de primer pago:</b><span>${pagoFecha}</span></div>
 
 <h2>6.5 Bono de Éxito Anual</h2>
+${esPlanSemilla ? `
+<p>El bono de éxito anual no aplica al Inversionista de Plan Semilla, al no existir gestión continua de portafolio ni mensualidad de gestión. En caso de que el Inversionista migre a Gestión de Portafolio, el bono de éxito aplicará conforme a lo descrito en esta Sección, a partir de la fecha de dicha migración.</p>
+` : `
 <p>El bono de éxito se calcula al cierre de cada año de servicio, en la fecha de corte pactada, únicamente sobre el rendimiento neto generado durante ese año en la cuenta del Inversionista — nunca sobre el capital aportado ni sobre el capital total en cuenta.</p>
 <ul>
   <li>El porcentaje del bono corresponde al nivel del Inversionista conforme a la tabla de la Sección 6.2, determinado con base en su aportación mensual promedio durante el año que se cierra.</li>
@@ -455,12 +480,20 @@
   <li>La fecha exacta del corte anual es: <b>${corteFecha}</b>. Esta fecha queda fija desde el inicio del contrato y no podrá modificarse de manera unilateral.</li>
   <li>El Inversionista decide la forma de pago del bono: ya sea vendiendo parte de su posición en la cuenta, o cubriéndolo por una vía separada, dentro de los 15 (quince) días naturales siguientes al corte, previa presentación del estado de cuenta del bróker como comprobante del rendimiento generado.</li>
 </ul>
+`}
 
 <h2>6.6 Condiciones Generales de Pago</h2>
+${esPlanSemilla ? `
+<ul>
+  <li>Cada Asesoría Individual deberá cubrirse previo a su realización, conforme a lo señalado en la Sección 6.3.</li>
+  <li>No se realizarán reembolsos de sesiones ya realizadas, salvo incumplimiento imputable al Mentor Patrimonial.</li>
+</ul>
+` : `
 <ul>
   <li>La mensualidad deberá cubrirse dentro de los primeros 5 (cinco) días naturales de cada mes; de lo contrario aplica lo señalado en la Sección 6.3 (recargo del 10% después del día 5, pausa del servicio a partir del día 10).</li>
   <li>No se realizarán reembolsos de mensualidades ya iniciadas, salvo incumplimiento imputable al Mentor Patrimonial.</li>
 </ul>
+`}
 
 <h1>VII. Vigencia y Terminación</h1>
 <p>El presente contrato tendrá una vigencia fija de 12 (doce) meses, a partir del <b>${firmaFecha}</b> y hasta el <b>${renovFecha}</b>. Al término de dicho plazo, el contrato concluye de forma natural. Si ambas partes desean continuar la relación de servicio, deberán suscribir un nuevo contrato con las condiciones vigentes en ese momento. No existe renovación automática.</p>
@@ -549,17 +582,21 @@
     <style>@media print{button,div[style*="position:fixed"]{display:none!important;}@page{margin:12mm 14mm;size:A4 portrait;}}</style>`;
     
     const fullHtml = html.replace('</body>', printBtn + '</body>');
-    
-    // Open in new tab - works on all browsers and devices
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.write(fullHtml);
-      win.document.close();
-    } else {
-      // Fallback: blob URL if popup blocked
-      const blob = new Blob([fullHtml], {type: 'text/html'});
-      const url = URL.createObjectURL(blob);
-      window.location.href = url;
+
+    // Blob URL + apertura directa — más confiable que window.open('')+document.write,
+    // que en varios navegadores (sobre todo móvil) no mostraba nada ni daba error.
+    const blob = new Blob([fullHtml], {type: 'text/html'});
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank');
+    if (!win) {
+      // Si el navegador bloquea la ventana emergente, forzamos la apertura con un link.
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
   }
 </script>
