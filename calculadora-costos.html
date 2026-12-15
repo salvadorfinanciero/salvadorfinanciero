@@ -252,14 +252,14 @@
     <div class="ref-table">
       <div class="ref-table-title">Tabla de referencia — Mensualidades</div>
       <table>
-        <thead><tr><th>Categoría</th><th>Aportación semanal</th><th>Mensualidad</th><th>Presentación</th></tr></thead>
+        <thead><tr><th>Categoría</th><th>Aportación semanal</th><th>Mensualidad</th><th>Diagnóstico + Plan Inicial</th></tr></thead>
         <tbody id="tbody-mensual">
-          <tr data-key="capital-bajo"><td>Capital Bajo (Plan Semilla)</td><td>Menos de $500</td><td>No aplica</td><td>$399</td></tr>
-          <tr data-key="iniciacion"><td>Iniciación</td><td>$500 – $649</td><td>$499</td><td>$500</td></tr>
-          <tr data-key="basico"><td>Básico</td><td>$650 – $1,249</td><td>$699</td><td>$500</td></tr>
-          <tr data-key="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>$999</td><td>$650</td></tr>
-          <tr data-key="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>$1,499</td><td>$899</td></tr>
-          <tr data-key="patrimonial"><td>Patrimonial</td><td>$5,000 o más</td><td>$2,499</td><td>$1,500</td></tr>
+          <tr data-key="capital-bajo"><td>Capital Bajo (Plan Semilla)</td><td>Menos de $500</td><td>No aplica</td><td>$1,499</td></tr>
+          <tr data-key="iniciacion"><td>Iniciación</td><td>$500 – $649</td><td>$499</td><td>$1,499</td></tr>
+          <tr data-key="basico"><td>Básico</td><td>$650 – $1,249</td><td>$699</td><td>$1,499</td></tr>
+          <tr data-key="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>$999</td><td>$1,499</td></tr>
+          <tr data-key="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>$1,499</td><td>$1,499</td></tr>
+          <tr data-key="patrimonial"><td>Patrimonial</td><td>$5,000 o más</td><td>$2,499</td><td>$1,499</td></tr>
         </tbody>
       </table>
     </div>
@@ -394,12 +394,12 @@
   };
 
   const planesMensual = [
-    { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:499,    mensual:null,  presentacion:399  },
-    { key:'iniciacion',   label:'Iniciación',    minSem:500,  maxSem:649,    mensual:499,   presentacion:500  },
-    { key:'basico',       label:'Básico',        minSem:650,  maxSem:1249,   mensual:699,   presentacion:500  },
-    { key:'crecimiento',  label:'Crecimiento',   minSem:1250, maxSem:2499,   mensual:999,   presentacion:650  },
-    { key:'avanzado',     label:'Avanzado',      minSem:2500, maxSem:4999,   mensual:1499,  presentacion:899  },
-    { key:'patrimonial',  label:'Patrimonial',   minSem:5000, maxSem:Infinity, mensual:2499, presentacion:1500 },
+    { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:499,    mensual:null,  presentacion:1499 },
+    { key:'iniciacion',   label:'Iniciación',    minSem:500,  maxSem:649,    mensual:499,   presentacion:1499 },
+    { key:'basico',       label:'Básico',        minSem:650,  maxSem:1249,   mensual:699,   presentacion:1499 },
+    { key:'crecimiento',  label:'Crecimiento',   minSem:1250, maxSem:2499,   mensual:999,   presentacion:1499 },
+    { key:'avanzado',     label:'Avanzado',      minSem:2500, maxSem:4999,   mensual:1499,  presentacion:1499 },
+    { key:'patrimonial',  label:'Patrimonial',   minSem:5000, maxSem:Infinity, mensual:2499, presentacion:1499 },
   ];
 
   const planesBono = [
