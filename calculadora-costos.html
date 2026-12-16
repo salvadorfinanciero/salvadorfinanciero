@@ -276,29 +276,34 @@
   <!-- BONO ANUAL -->
   <div class="card">
     <div class="card-label">Sección 02</div>
-    <h2>🏆 Bono de Éxito Anual</h2>
+    <h2>🏆 Bono de Éxito — sobre el rendimiento del año</h2>
 
     <div class="input-group">
-      <label>Capital total en cuenta al corte anual</label>
+      <label>Nivel del cliente (el de su contrato)</label>
       <div class="input-wrap">
-        <span class="prefix">$</span>
-        <input type="number" id="inp-capital" placeholder="0" min="0" oninput="calcBono()">
-        <span class="suffix">MXN</span>
+        <select id="sel-nivel-bono" onchange="calcBono()" style="width:100%;padding:10px;font-family:inherit;border:1px solid rgba(28,58,30,0.2);background:#fff;">
+          <option value="">— Selecciona el nivel —</option>
+          <option value="iniciacion">Iniciación — 12%</option>
+          <option value="basico">Básico — 11%</option>
+          <option value="crecimiento">Crecimiento — 10%</option>
+          <option value="avanzado">Avanzado — 8%</option>
+          <option value="patrimonial">Patrimonial — 6%</option>
+        </select>
       </div>
     </div>
 
     <div id="res-bono" class="result hidden"></div>
 
     <div class="ref-table">
-      <div class="ref-table-title">Tabla de referencia — Bono de Éxito</div>
+      <div class="ref-table-title">Tabla de referencia — Bono de Éxito (porcentaje sobre el rendimiento del año)</div>
       <table>
-        <thead><tr><th>Categoría</th><th>Capital total al corte</th><th>Comisión s/ utilidad neta</th></tr></thead>
+        <thead><tr><th>Categoría</th><th>Aportación semanal</th><th>Bono s/ rendimiento del año</th></tr></thead>
         <tbody id="tbody-bono">
-          <tr data-bkey="iniciacion"><td>Iniciación</td><td>$5,000 – $49,999</td><td>15%</td></tr>
-          <tr data-bkey="basico"><td>Básico</td><td>$50,000 – $249,999</td><td>13%</td></tr>
-          <tr data-bkey="crecimiento"><td>Crecimiento</td><td>$250,000 – $999,999</td><td>11%</td></tr>
-          <tr data-bkey="avanzado"><td>Avanzado</td><td>$1,000,000 – $4,999,999</td><td>9%</td></tr>
-          <tr data-bkey="patrimonial"><td>Patrimonial</td><td>$5,000,000 o más</td><td>8%</td></tr>
+          <tr data-bkey="iniciacion"><td>Iniciación</td><td>$500 – $624</td><td>12%</td></tr>
+          <tr data-bkey="basico"><td>Básico</td><td>$625 – $1,249</td><td>11%</td></tr>
+          <tr data-bkey="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>10%</td></tr>
+          <tr data-bkey="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>8%</td></tr>
+          <tr data-bkey="patrimonial"><td>Patrimonial</td><td>$5,000 o más</td><td>6%</td></tr>
         </tbody>
       </table>
     </div>
@@ -392,9 +397,9 @@
 
   const catalogoServicios = {
     diagnostico_portafolio: { label: '📈 Diagnóstico + Plan Inicial (Portafolio)', precio: () => 1499, hint: 'Pago único, para todo nuevo cliente de Gestión de Portafolio — incluye su primera mensualidad.' },
-    diagnostico: { label: '🧭 Diagnóstico Patrimonial', precio: () => 750, hint: 'Precio fijo por paquete de diagnóstico.' },
+    diagnostico: { label: '🧭 Diagnóstico Patrimonial', precio: () => 1499, hint: 'Precio fijo por paquete de diagnóstico patrimonial.' },
     educacion:   { label: '📚 Educación Financiera (por sesión)', precio: () => '', hint: 'Rango $499–$999 por sesión, según el tema y el caso. Igual para todos — escribe el monto acordado.' },
-    asesoria:    { label: '💬 Asesoría', precio: () => 750, hint: 'Precio base de asesoría — ajústalo o usa el descuento si fue una sesión especial.' },
+    asesoria:    { label: '💬 Asesoría', precio: () => 325, hint: 'Sesión de $325 (15 a 30 min). Si se extiende más de 30 min, el costo es $499 — ajusta el monto.' },
     fiscal:      { label: '📄 Trámites y Asesoría Fiscal', precio: () => '', hint: 'Sin precio fijo — se cotiza según el caso. Escríbelo manualmente.' },
     empresas:    { label: '🏢 Empresas y Emprendedores', precio: () => '', hint: 'Sin precio fijo — se cotiza según el caso. Escríbelo manualmente.' },
     hijos:       { label: '🧸 ¿Tienes Hijos? (Portafolio a nombre de hijos)', precio: () => '', hint: 'Usa el mismo esquema de Gestión de Portafolio — calcula en Sección 01 y agrégalo desde ahí, o escribe el monto acordado aquí.' },
@@ -411,11 +416,11 @@
   ];
 
   const planesBono = [
-    { key:'iniciacion',  label:'Iniciación',  min:5000,    max:49999,    pct:15 },
-    { key:'basico',      label:'Básico',      min:50000,   max:249999,   pct:13 },
-    { key:'crecimiento', label:'Crecimiento', min:250000,  max:999999,   pct:11 },
-    { key:'avanzado',    label:'Avanzado',    min:1000000, max:4999999,  pct:9  },
-    { key:'patrimonial', label:'Patrimonial', min:5000000, max:Infinity, pct:8  },
+    { key:'iniciacion',  label:'Iniciación',  pct:12 },
+    { key:'basico',      label:'Básico',      pct:11 },
+    { key:'crecimiento', label:'Crecimiento', pct:10 },
+    { key:'avanzado',    label:'Avanzado',    pct:8  },
+    { key:'patrimonial', label:'Patrimonial', pct:6  },
   ];
 
   function fmt(n) {
@@ -584,24 +589,13 @@
   }
 
   function calcBono() {
-    const capital = parseFloat(document.getElementById('inp-capital').value) || 0;
+    const key = document.getElementById('sel-nivel-bono').value;
     const el = document.getElementById('res-bono');
     document.querySelectorAll('#tbody-bono tr').forEach(r => r.classList.remove('active-row'));
     estadoBono = null;
 
-    if (capital <= 0) { el.classList.add('hidden'); return; }
-
-    if (capital < 5000) {
-      el.innerHTML = `<div class="bono-quick no">❌ No aplica</div><div class="no-califica"><p>
-        <strong>Capital insuficiente para bono de éxito.</strong><br>
-        Mínimo: <strong>$5,000 MXN</strong>. Capital al corte: ${fmt(capital)} MXN.
-      </p></div>`;
-      el.classList.remove('hidden');
-      estadoBono = { califica: false, capital };
-      return;
-    }
-
-    const plan = planesBono.find(p => capital >= p.min && capital <= p.max);
+    if (!key) { el.classList.add('hidden'); return; }
+    const plan = planesBono.find(p => p.key === key);
     if (!plan) { el.classList.add('hidden'); return; }
 
     const row = document.querySelector(`#tbody-bono tr[data-bkey="${plan.key}"]`);
@@ -610,16 +604,15 @@
     el.innerHTML = `
       <div class="bono-quick ok">✅ Aplica</div>
       <div class="result-category">${plan.label}</div>
-      <div class="result-desc">Capital al corte: ${fmt(capital)} MXN &nbsp;·&nbsp; Comisión: ${plan.pct}% sobre utilidad neta</div>
+      <div class="result-desc">Bono: ${plan.pct}% sobre el rendimiento del año</div>
       <div class="result-grid">
-        <div><div class="r-label">Porcentaje de comisión</div><div class="r-value accent">${plan.pct}%</div><div class="r-sub">sobre utilidad neta real</div></div>
-        <div><div class="r-label">Capital base</div><div class="r-value">${fmt(capital)}</div><div class="r-sub">MXN en cuenta al corte</div></div>
+        <div><div class="r-label">Bono de éxito</div><div class="r-value accent">${plan.pct}%</div><div class="r-sub">sobre el rendimiento del año</div></div>
       </div>
       <div class="bono-extra">
-        <div class="bono-extra-title">Calcula el bono exacto — ingresa la utilidad neta del año</div>
+        <div class="bono-extra-title">Calcula el bono exacto — ingresa el rendimiento del año</div>
         <div class="bono-calc-row">
           <div class="input-group">
-            <label>Utilidad neta generada</label>
+            <label>Rendimiento del año (utilidad neta)</label>
             <div class="input-wrap">
               <span class="prefix">$</span>
               <input type="number" id="inp-utilidad" placeholder="0" min="0" oninput="calcBonoExacto(${plan.pct})">
@@ -634,7 +627,7 @@
         <div id="btn-add-bono-wrap"></div>
       </div>`;
     el.classList.remove('hidden');
-    estadoBono = { califica: true, categoria: plan.label, pct: plan.pct, capital };
+    estadoBono = { califica: true, categoria: plan.label, pct: plan.pct };
   }
 
   function calcBonoExacto(pct) {
@@ -647,7 +640,7 @@
     const btnWrap = document.getElementById('btn-add-bono-wrap');
     if (btnWrap) {
       btnWrap.innerHTML = (utilidad > 0 && bono > 0)
-        ? `<button class="btn-add" onclick="agregarAlCarrito('🏆 Bono de Éxito Anual — ${estadoBono.categoria}', '${pct}% sobre utilidad neta de ${fmt(utilidad)}', ${bono})">+ Agregar al ticket</button>`
+        ? `<button class="btn-add" onclick="agregarAlCarrito('🏆 Bono de Éxito (rendimiento del año) — ${estadoBono.categoria}', '${pct}% sobre rendimiento de ${fmt(utilidad)}', ${bono})">+ Agregar al ticket</button>`
         : '';
     }
   }
