@@ -137,6 +137,8 @@
   .precios-table td{padding:12px;border-bottom:1px solid var(--rule);}
   .precios-table tr:last-child td{border-bottom:none;}
   .precios-table tr.active-row td{background:rgba(90,122,74,0.12);color:var(--forest);font-weight:600;}
+  .precios-table tr.active-row td:first-child::after{content:' ← aquí estás';font-size:0.62rem;font-weight:700;letter-spacing:0.02em;color:var(--sage);}
+  .plan-semilla-banner{display:none;background:var(--cream);border:1.5px dashed var(--sage);border-radius:12px;padding:14px 18px;margin-bottom:16px;font-family:'DM Mono',monospace;font-size:0.76rem;color:var(--forest);}
   .precios-note{font-family:'Instrument Serif',serif;font-style:italic;font-size:0.9rem;color:var(--mid);text-align:center;margin-top:20px;line-height:1.6;}
 
   /* Generar imagen de presupuesto */
@@ -397,7 +399,7 @@
       <b style="color:var(--forest);">1.</b> Armamos tu plan según tu objetivo, tu horizonte y tu perfil de riesgo.<br>
       <b style="color:var(--forest);">2.</b> Tú fondeas tu propia cuenta en la casa de bolsa de tu elección, semana a semana o como te convenga.<br>
       <b style="color:var(--forest);">3.</b> Cada lunes recibes tu reporte con los precios de entrada de la semana: qué comprar o vender, cuánto y en qué zona de precio entrar — y cuándo no entrar.<br>
-      <b style="color:var(--forest);">4.</b> Tú colocas las órdenes en tu cuenta en unos minutos (las primeras veces lo hacemos juntos en videollamada, con tu pantalla compartida) y me compartes la confirmación para validar que quedaron como marca el plan.
+      <b style="color:var(--forest);">4.</b> Tú colocas las órdenes en tu cuenta en unos minutos (lo que aprendes a hacer en tus 2 videollamadas mensuales incluidas, de 45 min a 1 hora, compartiendo pantalla) y me compartes la confirmación para validar que quedaron como marca el plan.
     </p>
     <p style="font-family:'Instrument Serif',serif;font-style:italic;font-size:1.02rem;color:var(--sage);margin-top:18px;line-height:1.7;">Comprar y vender es lo fácil, y eso lo aprendes conmigo. Saber dónde y en qué momento entrar es mi trabajo, y por eso es el servicio.</p>
   </div>
@@ -440,13 +442,15 @@
         · <b style="color:var(--forest);">Reporte mensual de avance:</b> cómo va tu portafolio, una proyección estilo calculadora de interés compuesto a 5 años (manteniendo tu aportación y tu ritmo de rendimiento actual, con el contraste de cuánto sería si tu aportación sube) y recomendaciones para el mes siguiente. <span style="font-style:italic;">Proyecciones ilustrativas, sin garantizar rendimientos.</span><br><br>
         · <b style="color:var(--forest);">Acompañamiento para que aprendas a invertir por tu cuenta:</b> no solo te digo qué comprar — te acompaño a entender cómo se compran y se venden las acciones, cómo leer tus puntos de entrada y qué está haciendo tu dinero, con sesiones de 45 minutos a 1 hora.<br><br>
         · Dudas por WhatsApp, con respuesta de 11:00 a 18:00.<br><br>
-        · <b style="color:var(--forest);">Extra opcional</b> — Sesión acompañada de ejecución ($325): 30 min, de lunes a viernes, inicio entre 11:00 y 14:00, sujeto a disponibilidad. Compartes tu pantalla y programamos juntos tus puntos de entrada.
+        · <b style="color:var(--forest);">Extra opcional</b> — Sesión acompañada de ejecución ($325): de 15 a 30 min, de lunes a viernes, inicio entre 11:00 y 14:00, sujeto a disponibilidad. Compartes tu pantalla y programamos juntos tus puntos de entrada.<br><br>
+        <span style="font-size:0.68rem;opacity:0.75;">La sesión de $325 cubre de 15 a 30 minutos. Si se extiende más allá de los 30 minutos, el costo es de $499.</span>
       </div>
     </div>
   </div>
 
   <button class="ver-mas-btn reveal" id="verMasPreciosBtn" type="button">Ver el desglose completo de precios →</button>
   <div class="precios-breakdown" id="preciosBreakdown">
+    <div class="plan-semilla-banner" id="planSemillaBanner">🌱 Tu aportación todavía no alcanza el mínimo de Gestión de Portafolio ($500/semana) — para tu caso está el <a href="#planSemilla" style="color:var(--forest);font-weight:700;">Plan Semilla</a>, más abajo.</div>
     <div style="overflow-x:auto;">
       <table class="precios-table">
         <thead>
@@ -478,9 +482,9 @@
     <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--mid);line-height:1.9;">
       · Pagas tu <b style="color:var(--forest);">Diagnóstico + Plan Inicial ($1,499, pago único)</b> — la misma entrada que todos los clientes.<br><br>
       · Recibes tu plan personalizado y aportas a tu propio ritmo, <b style="color:var(--forest);">sin mensualidad de gestión.</b><br><br>
-      · Recibes tu <b style="color:var(--forest);">mini reporte mensual</b> de avance — simple, sin la proyección de interés compuesto de Gestión.<br><br>
-      · Cuando necesitas ayuda, agendas una <b style="color:var(--forest);">asesoría individual ($325, ~30 min)</b> — mismo formato que la sesión acompañada de ejecución.<br><br>
-      · En cuanto tu aportación llegue a $500 a la semana ($2,000 al mes), pasas a Gestión de Portafolio en el nivel Iniciación.
+      · Cuando necesitas ayuda, agendas una <b style="color:var(--forest);">asesoría individual ($325, de 15 a 30 min)</b> — el acompañamiento en vivo aplica solo durante tu sesión pagada.<br><br>
+      · En cuanto tu aportación llegue a $500 a la semana ($2,000 al mes), pasas a Gestión de Portafolio en el nivel Iniciación.<br><br>
+      <span style="font-size:0.68rem;opacity:0.75;">La sesión de $325 cubre de 15 a 30 minutos. Si se extiende más allá de los 30 minutos, el costo es de $499.</span>
     </div>
   </div>
 
@@ -737,6 +741,8 @@
         var row = document.getElementById('tier-' + t.key);
         if (row) row.classList.toggle('active-row', t.key === key);
       });
+      var banner = document.getElementById('planSemillaBanner');
+      if (banner) banner.style.display = (key === 'planSemilla') ? 'block' : 'none';
     }
 
     function calc() {
@@ -745,7 +751,7 @@
       var semanal = mode === 'mensual' ? raw / 4 : raw;
       if (semanal < TIERS[0].min) {
         result.innerHTML = '<div class="calc-note">Con menos de $500/semana (~$2,000/mes) no alcanzas el mínimo de Gestión de Portafolio — conoce el <a href="#planSemilla" style="color:var(--forest);font-weight:600;">Plan Semilla</a>, pensado justo para este caso.</div>';
-        highlightTier(null);
+        highlightTier('planSemilla');
         window.__sfPortafolioCalc = null;
         return;
       }

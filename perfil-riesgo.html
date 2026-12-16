@@ -530,12 +530,22 @@
       </div>
     </div>
 
+    <div class="q-card" data-step="03">
+      <div class="q-text">Si tu portafolio cayera un 20% en un mes por volatilidad del mercado, ¿qué harías?</div>
+      <div class="options" id="opts-q3">
+        <div class="option" data-pts="4" data-text="Compro más acciones aprovechando que el precio está en oferta"><div class="option-dot"></div><div class="option-text">Compro más acciones aprovechando que el precio está "en oferta"</div></div>
+        <div class="option" data-pts="2" data-text="Me preocupa pero mantengo la calma y no vendo nada"><div class="option-dot"></div><div class="option-text">Me preocupa pero mantengo la calma y no vendo nada</div></div>
+        <div class="option" data-pts="1" data-text="Vendo todo inmediatamente para no perder más dinero"><div class="option-dot"></div><div class="option-text">Vendo todo inmediatamente para no perder más dinero</div></div>
+      </div>
+    </div>
+
     <!-- Aportación aproximada -->
     <div class="q-card">
       <div class="q-text">¿Cuánto planeas aportar semanalmente, de forma aproximada?</div>
+      <div class="input-note" style="margin-bottom:10px;">(Mínimo sugerido: $500 MXN semanales)</div>
       <div class="select-wrap">
         <select class="input-select" id="semanal-select" onchange="state.semanal=this.value">
-          <option value="">— Mínimo sugerido: $500 MXN semanales —</option>
+          <option value="">— Selecciona tu aportación aproximada —</option>
           <option value="Menos de $500 MXN semanales">Menos de $500 MXN semanales</option>
           <option value="De $500 a $649 MXN semanales">De $500 a $649 MXN semanales</option>
           <option value="De $650 a $1249 MXN semanales">De $650 a $1249 MXN semanales</option>
@@ -670,15 +680,6 @@
           <option value="De $2500 a $4999 MXN semanales">De $2500 a $4999 MXN semanales</option>
           <option value="Más de $5000 MXN semanales">Más de $5000 MXN semanales</option>
         </select>
-      </div>
-    </div>
-
-    <div class="q-card" data-step="03">
-      <div class="q-text">Si tu portafolio cayera un 20% en un mes por volatilidad del mercado, ¿qué harías?</div>
-      <div class="options" id="opts-q3">
-        <div class="option" data-pts="4" data-text="Compro más acciones aprovechando que el precio está en oferta"><div class="option-dot"></div><div class="option-text">Compro más acciones aprovechando que el precio está "en oferta"</div></div>
-        <div class="option" data-pts="2" data-text="Me preocupa pero mantengo la calma y no vendo nada"><div class="option-dot"></div><div class="option-text">Me preocupa pero mantengo la calma y no vendo nada</div></div>
-        <div class="option" data-pts="1" data-text="Vendo todo inmediatamente para no perder más dinero"><div class="option-dot"></div><div class="option-text">Vendo todo inmediatamente para no perder más dinero</div></div>
       </div>
     </div>
 
@@ -914,7 +915,7 @@ function goNext(current) {
     if (!state.emergencia) { errEl.textContent='Por favor indica si cuentas con fondo de emergencia.'; errEl.classList.add('show'); return; }
     if (!state.regimen) { errEl.textContent='Por favor selecciona tu regimen fiscal.'; errEl.classList.add('show'); return; }
     if (!state.comprometida) { errEl.textContent='Por favor selecciona tu aportacion comprometida.'; errEl.classList.add('show'); return; }
-    if (state.q3==null||state.q4==null) { errEl.textContent='Por favor responde las preguntas antes de continuar.'; errEl.classList.add('show'); return; }
+    if (state.q4==null) { errEl.textContent='Por favor responde las preguntas antes de continuar.'; errEl.classList.add('show'); return; }
     errEl.classList.remove('show');
   }
   showStep(current + 1);
@@ -940,21 +941,22 @@ function goToOrientativo() {
   if (!state.telefono) { errEl.textContent='Por favor ingresa tu WhatsApp.'; errEl.classList.add('show'); return; }
   if (state.q1==null) { errEl.textContent='Por favor indica el objetivo de tu inversión.'; errEl.classList.add('show'); return; }
   if (state.q2==null) { errEl.textContent='Por favor indica tu horizonte de inversión.'; errEl.classList.add('show'); return; }
+  if (state.q3==null) { errEl.textContent='Por favor indica qué harías si tu portafolio cayera.'; errEl.classList.add('show'); return; }
   if (!state.semanal) { errEl.textContent='Por favor selecciona tu aportacion aproximada.'; errEl.classList.add('show'); return; }
   errEl.classList.remove('show');
 
-  // ── Perfil orientativo (solo con q1 + q2, escala 2–8) ──
-  var subtotal = (state.q1||0) + (state.q2||0);
+  // ── Perfil orientativo (con q1 + q2 + q3, escala 3–12) ──
+  var subtotal = (state.q1||0) + (state.q2||0) + (state.q3||0);
   var profile, meaning;
-  if (subtotal >= 7) {
+  if (subtotal >= 10) {
     profile = 'Agresivo / Growth';
-    meaning = 'Con base en tu objetivo y horizonte, tu perfil orientativo apunta a buscar crecimiento de tu patrimonio a largo plazo, tolerando mayor volatilidad en el camino.';
-  } else if (subtotal >= 5) {
+    meaning = 'Con base en tu objetivo, horizonte y tolerancia a la volatilidad, tu perfil orientativo apunta a buscar crecimiento de tu patrimonio a largo plazo, tolerando mayor volatilidad en el camino.';
+  } else if (subtotal >= 7) {
     profile = 'Moderado';
-    meaning = 'Con base en tu objetivo y horizonte, tu perfil orientativo busca un equilibrio entre crecimiento y seguridad.';
+    meaning = 'Con base en tu objetivo, horizonte y tolerancia a la volatilidad, tu perfil orientativo busca un equilibrio entre crecimiento y seguridad.';
   } else {
     profile = 'Conservador';
-    meaning = 'Con base en tu objetivo y horizonte, tu perfil orientativo prioriza la estabilidad y la preservación de tu capital.';
+    meaning = 'Con base en tu objetivo, horizonte y tolerancia a la volatilidad, tu perfil orientativo prioriza la estabilidad y la preservación de tu capital.';
   }
   state.perfilOrientativo = profile;
   state.etapa = '1';

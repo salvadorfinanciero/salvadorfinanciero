@@ -114,6 +114,8 @@
   td { padding:8px 10px; color:rgba(28,58,30,0.62); border-bottom:1px solid rgba(28,58,30,0.05); transition:all .15s; }
   tr.active-row td { background:rgba(90,122,74,0.09); color:var(--forest); font-weight:500; }
   tr.active-row td:first-child { border-left:3px solid var(--sage); padding-left:7px; }
+  #tbody-mensual tr.active-row td:first-child::after { content:' ← aquí estás'; font-size:0.56rem; font-weight:700; color:var(--sage); }
+  .plan-semilla-banner-interno { display:none; background:var(--cream); border:1.5px dashed var(--sage); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.72rem; color:var(--forest); }
 
   /* TICKET */
   .ticket-section { background:var(--white); border-top:4px solid var(--forest); padding:36px; box-shadow:0 2px 16px rgba(28,58,30,0.07); }
@@ -256,12 +258,13 @@
 
     <div class="ref-table">
       <div class="ref-table-title">Tabla de referencia — Mensualidades</div>
+      <div class="plan-semilla-banner-interno" id="planSemillaBannerInterno">🌱 Esta aportación cae en Plan Semilla — sin mensualidad de gestión.</div>
       <table>
         <thead><tr><th>Categoría</th><th>Aportación semanal</th><th>Mensualidad</th><th>Diagnóstico + Plan Inicial</th></tr></thead>
         <tbody id="tbody-mensual">
           <tr data-key="capital-bajo"><td>Capital Bajo (Plan Semilla)</td><td>Menos de $500</td><td>No aplica</td><td>$1,499</td></tr>
-          <tr data-key="iniciacion"><td>Iniciación</td><td>$500 – $649</td><td>$499</td><td>$1,499</td></tr>
-          <tr data-key="basico"><td>Básico</td><td>$650 – $1,249</td><td>$699</td><td>$1,499</td></tr>
+          <tr data-key="iniciacion"><td>Iniciación</td><td>$500 – $624</td><td>$499</td><td>$1,499</td></tr>
+          <tr data-key="basico"><td>Básico</td><td>$625 – $1,249</td><td>$699</td><td>$1,499</td></tr>
           <tr data-key="crecimiento"><td>Crecimiento</td><td>$1,250 – $2,499</td><td>$999</td><td>$1,499</td></tr>
           <tr data-key="avanzado"><td>Avanzado</td><td>$2,500 – $4,999</td><td>$1,499</td><td>$1,499</td></tr>
           <tr data-key="patrimonial"><td>Patrimonial</td><td>$5,000 o más</td><td>$2,499</td><td>$1,499</td></tr>
@@ -400,8 +403,8 @@
 
   const planesMensual = [
     { key:'capital-bajo', label:'Capital Bajo',  minSem:0,    maxSem:499,    mensual:null,  presentacion:1499 },
-    { key:'iniciacion',   label:'Iniciación',    minSem:500,  maxSem:649,    mensual:499,   presentacion:1499 },
-    { key:'basico',       label:'Básico',        minSem:650,  maxSem:1249,   mensual:699,   presentacion:1499 },
+    { key:'iniciacion',   label:'Iniciación',    minSem:500,  maxSem:624,    mensual:499,   presentacion:1499 },
+    { key:'basico',       label:'Básico',        minSem:625,  maxSem:1249,   mensual:699,   presentacion:1499 },
     { key:'crecimiento',  label:'Crecimiento',   minSem:1250, maxSem:2499,   mensual:999,   presentacion:1499 },
     { key:'avanzado',     label:'Avanzado',      minSem:2500, maxSem:4999,   mensual:1499,  presentacion:1499 },
     { key:'patrimonial',  label:'Patrimonial',   minSem:5000, maxSem:Infinity, mensual:2499, presentacion:1499 },
@@ -537,14 +540,16 @@
     const el = document.getElementById('res-mensual');
     document.querySelectorAll('#tbody-mensual tr').forEach(r => r.classList.remove('active-row'));
     estadoMensual = null;
+    const banner = document.getElementById('planSemillaBannerInterno');
 
-    if (raw <= 0) { el.classList.add('hidden'); return; }
+    if (raw <= 0) { el.classList.add('hidden'); if (banner) banner.style.display = 'none'; return; }
 
     const plan = planesMensual.find(p => semEq >= p.minSem && semEq <= p.maxSem);
-    if (!plan) { el.classList.add('hidden'); return; }
+    if (!plan) { el.classList.add('hidden'); if (banner) banner.style.display = 'none'; return; }
 
     const row = document.querySelector(`#tbody-mensual tr[data-key="${plan.key}"]`);
     if (row) row.classList.add('active-row');
+    if (banner) banner.style.display = (plan.key === 'capital-bajo') ? 'block' : 'none';
 
     if (plan.key === 'capital-bajo') {
       el.innerHTML = `<div class="no-califica"><p>
