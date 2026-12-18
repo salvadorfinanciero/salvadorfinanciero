@@ -568,6 +568,11 @@
       <div class="section-badge">Resultado preliminar ✦</div>
       <h2 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--forest);letter-spacing:0.04em;margin-top:8px;">Tu perfil orientativo</h2>
     </div>
+    <div id="ori-cta-banner" style="background:var(--fern);border:3px solid var(--forest);border-radius:var(--r-sm);padding:22px 24px;margin-bottom:22px;text-align:center;box-shadow:0 6px 0 var(--forest);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(1.5rem,5vw,2.1rem);letter-spacing:0.05em;color:var(--forest);line-height:1.05;">👇 Este es solo el principio</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.76rem;color:var(--forest);line-height:1.6;margin:8px 0 16px;">Completa el cuestionario (unos minutos más) y obtén tu perfil completo y tu plan personalizado.</div>
+      <button type="button" class="btn-next" style="width:100%;max-width:420px;margin:0 auto;background:var(--forest);color:var(--white);font-size:1.05rem;padding:18px 24px;" onclick="showStep(2)">Continuar con mi perfil completo →</button>
+    </div>
     <div style="background:var(--forest);padding:36px 32px;border-left:4px solid var(--fern);margin-bottom:0;">
       <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--fern);margin-bottom:14px;" id="ori-greeting">—</div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,7vw,3.6rem);color:var(--white);letter-spacing:0.04em;line-height:0.95;" id="ori-profile-name">—</div>
@@ -649,7 +654,7 @@
           <option value="Régimen de Actividades Profesionales">Régimen de Actividades Profesionales (Honorarios)</option>
           <option value="Régimen por Arrendamiento de Inmuebles">Régimen por Arrendamiento de Inmuebles</option>
           <option value="Sin obligaciones fiscales">Sin obligaciones fiscales</option>
-          <option value="Régimen por Actividades Agrícolas">Régimen por Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras</option>
+          <option value="Régimen por Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras">Régimen por Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras</option>
           <option value="Régimen para Actividades Empresariales">Régimen para Actividades Empresariales (Plataformas Tecnológicas)</option>
           <option value="Régimen de Actividad Empresarial">Régimen de Actividad Empresarial (PFAE)</option>
           <option value="Otro">Otro</option>
@@ -825,8 +830,8 @@
       <div id="saveChoiceWrap" style="display:none;">
         <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:rgba(255,255,255,0.8);margin-bottom:10px;">¿Cómo quieres guardar tu imagen?</div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <button id="saveWithInfoBtn" style="display:inline-block;background:var(--fern);color:var(--forest);font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.08em;padding:12px 20px;border:2px solid var(--fern);border-radius:var(--r-sm);cursor:pointer;">Con mi información</button>
-          <button id="saveWithoutInfoBtn" style="display:inline-block;background:transparent;color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.08em;padding:12px 20px;border:2px solid rgba(255,255,255,0.5);border-radius:var(--r-sm);cursor:pointer;">Sin mi información</button>
+          <button id="saveWithInfoBtn" style="display:inline-block;background:var(--fern);color:var(--forest);font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.08em;padding:12px 20px;border:2px solid var(--fern);border-radius:var(--r-sm);cursor:pointer;">Con todos mis resultados</button>
+          <button id="saveWithoutInfoBtn" style="display:inline-block;background:transparent;color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.08em;padding:12px 20px;border:2px solid rgba(255,255,255,0.5);border-radius:var(--r-sm);cursor:pointer;">Solo mi perfil</button>
         </div>
       </div>
     </div>
@@ -1050,6 +1055,9 @@ function calcularConTerminos() {
   }
   errTerminos.style.display = 'none';
   calcular();
+  // Descarga automática de la imagen con todos los resultados (mismo clic del usuario);
+  // el botón de guardado sigue disponible si el navegador la bloquea.
+  setTimeout(function() { try { shareResult(true, true); } catch (e) { console.log('Auto-descarga error:', e); } }, 700);
 }
 
 function calcular() {
@@ -1202,7 +1210,7 @@ function calcular() {
   showStep('result');
 }
 
-function shareResult(includeInfo) {
+function shareResult(includeInfo, auto) {
   var btn = includeInfo ? document.getElementById('saveWithInfoBtn') : document.getElementById('saveWithoutInfoBtn');
   var capture = document.getElementById('shareCapture');
   var infoBlock = document.getElementById('infoBlock');
@@ -1299,7 +1307,7 @@ function shareResult(includeInfo) {
         link.click();
       }
 
-      if (navigator.canShare && navigator.canShare({files: [file]})) {
+      if (!auto && navigator.canShare && navigator.canShare({files: [file]})) {
         navigator.share({
           files: [file],
           title: 'Mi perfil de inversionista · Salvador Financiero',
