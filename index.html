@@ -681,6 +681,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .svcmodal-btn-secondary{display:block;text-align:center;background:transparent;color:var(--forest);font-family:'DM Mono',monospace;font-size:0.74rem;letter-spacing:0.04em;padding:11px;border-radius:10px;text-decoration:none;border:1.5px solid var(--rule);transition:all .2s;}
 .svcmodal-btn-secondary:hover{border-color:var(--sage);color:var(--sage);}
 
+
+  /* CTA principal al cuestionario de perfil — acento morado (solo color/animación; tamaño y formato siguen siendo los del botón) */
+  .cta-perfil{background:linear-gradient(120deg,#5b2bb8,#8e4be0,#b27af0,#8e4be0,#5b2bb8)!important;background-size:260% 100%!important;background-origin:border-box!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 22px rgba(111,60,200,0.38);animation:cpShift 5s linear infinite,cpPulse 2.8s ease-in-out infinite;position:relative;overflow:hidden;}
+  .cta-perfil::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,0.35),transparent);transform:skewX(-20deg);animation:cpShine 3.6s ease-in-out infinite;pointer-events:none;}
+  .cta-perfil:hover{background:linear-gradient(120deg,#5b2bb8,#8e4be0,#b27af0,#8e4be0,#5b2bb8)!important;background-size:260% 100%!important;color:#fff!important;border-color:transparent!important;animation:cpShift 5s linear infinite;box-shadow:0 12px 32px rgba(111,60,200,0.55);filter:brightness(1.07);}
+  @keyframes cpShift{0%{background-position:0% 0}100%{background-position:260% 0}}
+  @keyframes cpPulse{0%,100%{box-shadow:0 8px 22px rgba(111,60,200,0.38)}50%{box-shadow:0 8px 34px rgba(142,75,224,0.62)}}
+  @keyframes cpShine{0%,55%{left:-60%}100%{left:130%}}
+  @media(prefers-reduced-motion:reduce){.cta-perfil,.cta-perfil::after{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -763,7 +772,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h1 class="hero-title">Crece tu dinero<br>con confianza.<br><span class="hi">Invierte con dirección.</span></h1>
       <div class="hero-rule"></div>
       <p class="hero-subtitle">Maestro en Administración Patrimonial · Acceso a mercados internacionales y nacionales · Tu dinero, siempre en tu cuenta</p>
-      <a href="perfil-riesgo.html" class="hero-cta">✦ Descubre tu Perfil de Riesgo ✦</a>
+      <a href="perfil-riesgo.html" class="hero-cta cta-perfil">✦ Descubre tu Perfil de Riesgo ✦</a>
     </div>
   </div>
 </section>
@@ -1339,7 +1348,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="chip hi">Moderado ✦</span>
       <span class="chip">Agresivo</span>
     </div>
-    <a href="perfil-riesgo.html" class="p-btn">Comenzar cuestionario →</a>
+    <a href="perfil-riesgo.html" class="p-btn cta-perfil">Comenzar cuestionario →</a>
   </div>
   </div>
   <div class="reveal" style="position:relative;z-index:2;">

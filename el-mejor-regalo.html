@@ -193,6 +193,16 @@
     .cta-section{padding:60px 24px;}
     footer{padding:20px 24px;}
   }
+
+  /* CTA principal al cuestionario de perfil — acento morado (solo color/animación; tamaño y formato siguen siendo los del botón) */
+  .cta-perfil{background:linear-gradient(120deg,#5b2bb8,#8e4be0,#b27af0,#8e4be0,#5b2bb8)!important;background-size:260% 100%!important;background-origin:border-box!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 22px rgba(111,60,200,0.38);animation:cpShift 5s linear infinite,cpPulse 2.8s ease-in-out infinite;position:relative;overflow:hidden;}
+  .cta-perfil::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,0.35),transparent);transform:skewX(-20deg);animation:cpShine 3.6s ease-in-out infinite;pointer-events:none;}
+  .cta-perfil:hover{background:linear-gradient(120deg,#5b2bb8,#8e4be0,#b27af0,#8e4be0,#5b2bb8)!important;background-size:260% 100%!important;color:#fff!important;border-color:transparent!important;animation:cpShift 5s linear infinite;box-shadow:0 12px 32px rgba(111,60,200,0.55);filter:brightness(1.07);}
+  @keyframes cpShift{0%{background-position:0% 0}100%{background-position:260% 0}}
+  @keyframes cpPulse{0%,100%{box-shadow:0 8px 22px rgba(111,60,200,0.38)}50%{box-shadow:0 8px 34px rgba(142,75,224,0.62)}}
+  @keyframes cpShine{0%,55%{left:-60%}100%{left:130%}}
+  @media(prefers-reduced-motion:reduce){.cta-perfil,.cta-perfil::after{animation:none!important;}}
+  .cta-btn.cta-perfil:hover{box-shadow:9px 9px 0 #3d1a85;}
 </style>
 </head>
 <body>
@@ -370,7 +380,7 @@
   <h2 class="cta-title">Dale a tu hijo<br><span>el regalo del tiempo.</span></h2>
   <p class="cta-sub">Empieza con el cuestionario de perfil de riesgo — gratuito, 3 minutos. Me pongo en contacto contigo personalmente.</p>
   <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-    <a href="perfil-riesgo.html" class="cta-btn">✦ Comenzar cuestionario ✦</a>
+    <a href="perfil-riesgo.html" class="cta-btn cta-perfil">✦ Comenzar cuestionario ✦</a>
     <a href="https://ig.me/m/salvadorfinanciero" target="_blank" class="cta-btn" style="background:transparent;color:var(--fern);border-color:var(--fern);">✦ Mandar mensaje a @salvadorfinanciero ✦</a>
   </div>
 </div>
