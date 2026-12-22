@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<meta name="theme-color" content="#1c3a1e">
+<title>Simulador de Ingresos con FIBRAs · Salvador Financiero</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest:   #1c3a1e;
+    --pine:     #2d5a30;
+    --sage:     #5a7a4a;
+    --fern:     #a8c498;
+    --white:    #ffffff;
+    --cream:    #f5f3ee;
+    --ink:      #1a1a1a;
+    --mid:      #555;
+    --soft:     #999;
+    --rule:     #ccc8bc;
+    --c-total:   #3a7d44;
+    --c-capital: #4a9e6a;
+    --c-interes: #c47d0e;
+    --r: 16px;
+    --r-sm: 8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  *{max-width:100%;}
+  html{scroll-behavior:smooth;background:#1c3a1e;overflow-x:hidden;overscroll-behavior-x:none;}
+  body{overflow-x:hidden;max-width:100vw;}
+
+
+  nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px 56px;background:var(--forest);border-bottom:3px solid var(--sage);box-shadow:0 4px 20px rgba(0,0,0,0.15);}
+  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.1em;color:var(--white);text-decoration:none;}
+  .nav-logo span{color:var(--fern);}
+  .nav-back{font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.6);text-decoration:none;transition:color .2s;}
+  .nav-back:hover{color:var(--fern);}
+
+  .hero-band{
+    padding-bottom:52px;padding:64px 60px 56px;background:var(--forest);background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:36px 36px;}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,7.5rem);line-height:0.88;color:var(--white);letter-spacing:0.01em;margin-bottom:24px;text-shadow:0 2px 12px rgba(0,0,0,0.07);}
+  #rotLine2{color:var(--fern);display:block;margin-top:0.18em;}
+  #rotLine1,#rotLine2{transition:opacity .4s ease;}
+  .hero-rule{width:100%;max-width:560px;height:2px;background:var(--sage);margin-bottom:20px;}
+  .hero-sub{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.1rem;color:rgba(255,255,255,0.72);max-width:480px;line-height:1.65;}
+
+  .main-grid-wrap{padding:36px 40px 60px;background:var(--cream);}
+  .main-grid{display:grid;grid-template-columns:1fr 1.5fr;min-height:auto;overflow:hidden;gap:0;max-width:1280px;margin:0 auto;border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,0.12);}
+
+  .panel-inputs{padding:48px 52px;border-right:3px solid var(--forest);background:var(--white);background-image:linear-gradient(rgba(28,58,30,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(28,58,30,0.07) 1px,transparent 1px);background-size:36px 36px;}
+  .input-group{margin-bottom:36px;}
+  @media(min-width:1024px){
+    .input-group{margin-bottom:68px;}
+    .input-value{font-size:3.8rem;margin-bottom:20px;}
+    .input-label{font-size:0.9rem;margin-bottom:20px;}
+    .panel-inputs{padding-top:64px;padding-bottom:64px;}
+    .range-labels span{font-size:0.68rem;}
+  }
+  .input-label{font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--forest);font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .input-label::before{content:'✦';color:var(--sage);font-size:0.65rem;flex-shrink:0;}
+  .input-value{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--forest);letter-spacing:0.02em;margin-bottom:12px;line-height:1;}
+  .input-value span{font-size:0.9rem;color:var(--mid);font-family:'DM Mono',monospace;}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:rgba(28,58,30,0.2);outline:none;border-radius:2px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;background:var(--sage);cursor:pointer;border-radius:50%;border:3px solid var(--white);box-shadow:0 0 0 1.5px var(--sage);transition:transform .15s;}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;background:var(--sage);cursor:pointer;border-radius:50%;border:3px solid var(--white);box-shadow:0 0 0 1.5px var(--sage);}
+  .range-labels{display:flex;justify-content:space-between;margin-top:6px;}
+  .range-labels span{font-family:'DM Mono',monospace;font-size:0.55rem;color:rgba(28,58,30,0.35);letter-spacing:0.08em;}
+
+  .inversion-selector{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;margin-bottom:10px;}
+  .inv-btn{font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.02em;padding:12px 4px;border:1.5px solid var(--rule);background:var(--white);color:var(--mid);cursor:pointer;text-align:center;transition:all .18s;border-radius:var(--r-sm);}
+  .freq-toggle{display:flex;gap:0;margin-bottom:14px;max-width:260px;}
+  .freq-btn{flex:1;font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:10px 6px;border:1.5px solid var(--rule);background:var(--white);color:var(--mid);cursor:pointer;transition:all .18s;}
+  .freq-btn:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm);}
+  .freq-btn:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0;border-left:none;}
+  .freq-btn.active{background:var(--forest);border-color:var(--forest);color:var(--white);}
+  .freq-equiv{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--soft);margin-top:10px;}
+  .inv-btn:hover{border-color:var(--sage);color:var(--forest);}
+  .inv-btn.active{background:var(--forest);border-color:var(--forest);color:var(--white);box-shadow:0 4px 12px rgba(28,58,30,0.3);}
+
+  .custom-input-wrap{display:flex;align-items:center;gap:8px;border:1.5px solid var(--rule);background:var(--white);padding:8px 12px;transition:border-color .18s;margin-top:4px;border-radius:var(--r-sm);}
+  .custom-input-wrap:focus-within{border-color:var(--sage);}
+  .custom-input-wrap label{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;color:var(--soft);white-space:nowrap;text-transform:uppercase;}
+  .custom-input-wrap input[type=number]{flex:1;border:none;outline:none;background:transparent;font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--forest);letter-spacing:0.05em;width:100%;-moz-appearance:textfield;}
+  .custom-input-wrap input[type=number]::-webkit-outer-spin-button,
+  .custom-input-wrap input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .custom-apply-btn{font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;background:var(--forest);color:var(--white);border:none;cursor:pointer;transition:background .18s;white-space:nowrap;border-radius:6px;}
+  .custom-apply-btn:hover{background:var(--sage);}
+
+  .panel-results{padding:44px 52px;background:var(--white);background-image:linear-gradient(rgba(28,58,30,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(28,58,30,0.045) 1px,transparent 1px);background-size:36px 36px;}
+  .proyeccion-ticket{position:relative;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r);padding:30px 28px 20px;margin-bottom:20px;box-shadow:0 12px 32px rgba(0,0,0,0.08);}
+  .proyeccion-ticket::before,.proyeccion-ticket::after{content:'';position:absolute;top:36px;width:22px;height:22px;background:var(--cream);border:1.5px solid var(--rule);border-radius:50%;}
+  .proyeccion-ticket::before{left:-12px;}
+  .proyeccion-ticket::after{right:-12px;}
+  .ticket-serial{font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.1em;color:var(--soft);text-transform:uppercase;border-bottom:1.5px dashed var(--rule);padding-bottom:16px;margin-bottom:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+  .stamp-row{margin-bottom:20px;}
+  .stamp-mult{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--forest);line-height:1;display:inline;letter-spacing:0.02em;}
+  .stamp-label{display:none;}
+  .stamp-caption{font-family:'Instrument Serif',serif;font-style:italic;font-size:1rem;color:var(--forest);line-height:1.5;}
+  .download-btn{display:block;width:100%;margin-bottom:24px;background:var(--cream);border:1.5px dashed var(--sage);color:var(--forest);font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.06em;padding:12px;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;}
+  .download-btn:hover{background:var(--sage);color:var(--white);border-style:solid;}
+
+  .results-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+  .result-card{background:var(--forest);padding:20px 22px;border-radius:var(--r-sm);}
+  .result-card .rc-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--fern);margin-bottom:8px;}
+  .result-card .rc-value{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--fern);letter-spacing:0.02em;line-height:1;}
+  .result-card .rc-sub{font-family:'DM Mono',monospace;font-size:0.58rem;color:rgba(255,255,255,0.35);margin-top:5px;}
+  .result-card.card-capital{border:2px solid var(--c-capital);border-top:4px solid var(--c-capital);box-shadow:0 6px 16px rgba(74,158,106,0.15);}
+  .result-card.card-interes{border:2px solid var(--c-interes);border-top:4px solid var(--c-interes);box-shadow:0 6px 16px rgba(196,125,14,0.15);}
+  .result-card.total{grid-column:span 2;background:var(--pine);border:2px solid var(--c-total);border-top:4px solid var(--c-total);box-shadow:0 10px 28px rgba(58,125,68,0.25);}
+  .result-card.total .rc-label{color:rgba(255,255,255,0.5);}
+  .result-card.total .rc-value{font-size:3.2rem;color:var(--white);}
+  .result-card.total .rc-sub{color:rgba(255,255,255,0.35);}
+
+  .insight-box{background:var(--cream);border-left:3px solid var(--sage);padding:16px 20px;margin-bottom:16px;border-radius:0 var(--r-sm) var(--r-sm) 0;}
+  .insight-box p{font-family:'Instrument Serif',serif;font-style:italic;font-size:0.95rem;color:var(--forest);line-height:1.55;}
+  .insight-box strong{color:var(--sage);font-style:normal;}
+
+  .chart-section{margin-bottom:24px;}
+  .chart-wm-overlay{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(1.4rem,6vw,2.8rem);
+    letter-spacing:0.14em;
+    color:rgba(28,58,30,0.08);
+    white-space:nowrap;
+    pointer-events:none;
+    user-select:none;
+    z-index:1;
+    line-height:1;
+  }
+  .chart-wm-overlay span{color:rgba(90,122,74,0.1);}
+  .chart-wrap{position:relative;height:240px;background:var(--cream);border:1.5px solid var(--rule);padding:10px 12px 12px;margin-bottom:0;transition:height 0.3s;border-radius:var(--r-sm) var(--r-sm) 0 0;}
+  @media(max-width:768px){.chart-wrap{height:200px;}}
+
+  .zoom-controls{background:var(--cream);border:1.5px solid var(--rule);border-top:none;padding:10px 14px;border-radius:0 0 var(--r-sm) var(--r-sm);}
+  .zoom-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px;}
+  .zoom-item label{font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--soft);display:block;margin-bottom:3px;}
+  .zoom-item .zoom-val{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--forest);line-height:1;margin-bottom:3px;}
+  .zoom-item input[type=range]{background:rgba(28,58,30,0.15);}
+  .zoom-presets{display:flex;gap:5px;flex-wrap:wrap;}
+  .zp-btn{font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.05em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--rule);background:var(--white);color:var(--soft);cursor:pointer;transition:all .15s;border-radius:14px;}
+  .zp-btn:hover{border-color:var(--sage);color:var(--forest);}
+  .zp-btn.active{background:var(--sage);border-color:var(--sage);color:var(--white);}
+
+  .cta-section{border-top:2px solid var(--rule);padding-top:24px;}
+  .cta-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;}
+  .cta-text{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);line-height:1.9;max-width:480px;}
+  .cta-btn{display:inline-block;background:var(--sage);color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:0.12em;padding:14px 36px;text-decoration:none;border:2px solid var(--sage);transition:all .2s;box-shadow:0 6px 20px rgba(90,122,74,0.4);white-space:nowrap;flex-shrink:0;border-radius:var(--r-sm);}
+  .cta-btn:hover{background:transparent;color:var(--fern);border-color:var(--fern);transform:translateY(-3px);box-shadow:0 10px 28px rgba(90,122,74,0.5);}
+  .cta-btn.ghost{background:transparent;color:var(--forest);border-color:var(--forest);box-shadow:none;}
+  .cta-btn.ghost:hover{background:var(--forest);color:var(--white);}
+  .cta-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+
+  footer{background:var(--forest);padding:22px 60px 36px;display:flex;justify-content:space-between;align-items:center;border-top:3px solid var(--sage);flex-wrap:wrap;gap:10px;}
+  .flogo{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--white);letter-spacing:0.1em;text-decoration:none;}
+  .flogo span{color:var(--fern);}
+  .ftext{font-family:'DM Mono',monospace;font-size:0.58rem;color:rgba(255,255,255,0.5);letter-spacing:0.1em;text-transform:uppercase;}
+  .flinks{display:flex;gap:16px;align-items:center;}
+  .flinks a{font-family:'DM Mono',monospace;font-size:0.55rem;color:rgba(255,255,255,0.55);letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;transition:color .2s;}
+  .flinks a:hover{color:var(--fern);}
+
+  @media(max-width:768px){
+    nav{padding:14px 20px;}
+    .hero-band{
+    padding-bottom:52px;padding:40px 24px;}
+    .main-grid-wrap{padding:20px 16px 40px;}
+    .main-grid{grid-template-columns:1fr;border-radius:var(--r-sm);}
+    .panel-inputs{border-right:none;border-bottom:3px solid var(--forest);padding:32px 24px;}
+    .panel-results{padding:32px 24px;}
+    .inversion-selector{grid-template-columns:repeat(3,1fr);}
+    .results-grid{grid-template-columns:1fr;}
+    .result-card.total{grid-column:span 1;}
+    .result-card .rc-value{font-size:2rem;}
+    .result-card.total .rc-value{font-size:2.6rem;}
+    .stamp-mult{font-size:1.9rem;}.stamp-caption{font-size:0.9rem;}
+
+    .zoom-controls{overflow-x:hidden;}
+    .cta-body{align-items:center;}
+    .zoom-presets{gap:4px;}
+    .zp-btn{font-size:0.48rem;padding:3px 6px;}
+    .zoom-row{gap:8px;}
+    footer{flex-direction:column;gap:10px;padding:20px 24px;text-align:center;}
+    .flinks{justify-content:center;}
+  }
+
+  /* ── Simulador FIBRAs ── */
+  .main-grid>*{min-width:0;}
+  .main-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);}
+  @media(max-width:768px){.main-grid{grid-template-columns:minmax(0,1fr);}}
+  .tbl-wrap{max-width:100%;}
+  .monto-wrap{display:flex;align-items:center;gap:8px;border:1.5px solid var(--rule);background:var(--white);padding:10px 14px;border-radius:var(--r-sm);}
+  .monto-wrap:focus-within{border-color:var(--sage);}
+  .monto-wrap .pre,.monto-wrap .suf{font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--mid);}
+  .monto-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--forest);letter-spacing:0.04em;-moz-appearance:textfield;}
+  .monto-wrap input::-webkit-outer-spin-button,.monto-wrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .alloc-row{display:grid;grid-template-columns:1fr 92px 36px;gap:8px;margin-bottom:8px;align-items:center;}
+  .alloc-row select{width:100%;font-family:'DM Mono',monospace;font-size:0.78rem;padding:11px 8px;border:1.5px solid var(--rule);background:var(--white);color:var(--forest);border-radius:var(--r-sm);}
+  .pct-wrap{display:flex;align-items:center;border:1.5px solid var(--rule);background:var(--white);border-radius:var(--r-sm);padding:0 8px;}
+  .pct-wrap:focus-within{border-color:var(--sage);}
+  .pct-wrap input{width:100%;min-width:0;border:none;outline:none;background:transparent;font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--forest);padding:8px 0;-moz-appearance:textfield;}
+  .pct-wrap input::-webkit-outer-spin-button,.pct-wrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .pct-wrap span{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--mid);}
+  .rm-btn{height:40px;border:1.5px solid var(--rule);background:var(--white);color:var(--mid);border-radius:var(--r-sm);cursor:pointer;font-size:1rem;}
+  .rm-btn:hover{border-color:#b3402f;color:#b3402f;}
+  .alloc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  .mini-btn{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;padding:9px 14px;border:1.5px dashed var(--sage);background:var(--cream);color:var(--forest);cursor:pointer;border-radius:var(--r-sm);}
+  .mini-btn:hover{background:var(--sage);color:var(--white);border-style:solid;}
+  .sum-line{font-family:'DM Mono',monospace;font-size:0.72rem;margin-top:12px;color:var(--mid);}
+  .sum-line.ok{color:var(--sage);}
+  .sum-line.bad{color:#b3402f;font-weight:500;}
+  .fibras-warn{background:#fbeeea;border-left:3px solid #b3402f;padding:14px 18px;border-radius:0 var(--r-sm) var(--r-sm) 0;font-family:'DM Mono',monospace;font-size:0.74rem;color:#7a2a1d;line-height:1.6;}
+  .fibras-datehint{font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--mid);letter-spacing:0.04em;margin-bottom:18px;line-height:1.6;}
+  .fibras-datehint b{color:var(--forest);}
+  .cards-4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;}
+  .result-card.card-fiscal{border:2px solid var(--c-total);border-top:4px solid var(--c-total);}
+  .result-card.card-reemb{border:2px solid var(--c-interes);border-top:4px solid var(--c-interes);}
+  .split-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:12px;background:rgba(255,255,255,0.15);}
+  .split-bar i{display:block;height:100%;}
+  .tbl-wrap{overflow-x:auto;margin-bottom:22px;border:1.5px solid var(--rule);border-radius:var(--r-sm);background:var(--white);}
+  .fibras-tbl{width:100%;min-width:820px;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--forest);}
+  .fibras-tbl th{background:var(--forest);color:var(--fern);text-transform:uppercase;letter-spacing:0.1em;font-size:0.56rem;font-weight:500;padding:10px 10px;text-align:right;white-space:nowrap;}
+  .fibras-tbl th:first-child,.fibras-tbl td:first-child{text-align:left;}
+  .fibras-tbl td{padding:10px;text-align:right;border-top:1px solid var(--rule);white-space:nowrap;}
+  .fibras-tbl td small{display:block;color:var(--soft);font-size:0.56rem;}
+  .fibras-tbl tfoot td{font-weight:600;background:var(--cream);}
+  .legend-note{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--soft);margin:8px 0 22px;line-height:1.6;}
+  .info-note{background:var(--cream);border-left:3px solid var(--sage);padding:16px 20px;border-radius:0 var(--r-sm) var(--r-sm) 0;font-family:'Instrument Serif',serif;font-size:0.95rem;line-height:1.6;color:var(--forest);}
+  .info-note p+p{margin-top:8px;}
+  .info-note .disc{font-family:'DM Mono',monospace;font-style:normal;font-size:0.62rem;color:var(--mid);line-height:1.6;}
+  .placeholder-res{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.05rem;color:var(--mid);padding:30px 4px;}
+
+  .pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1.5px solid var(--rule);background:var(--cream);border-radius:19px;font-family:'DM Mono',monospace;font-size:0.76rem;color:var(--forest);white-space:nowrap;max-width:100%;}
+  .pill img{height:22px;width:auto;max-width:56px;object-fit:contain;display:block;}
+  .pill span{overflow:hidden;text-overflow:ellipsis;}
+  .pill.sm{height:26px;padding:0 9px;font-size:0.68rem;border-radius:13px;}
+  .pill.sm img{height:16px;}
+  .fib-pick{position:relative;min-width:0;}
+  .fib-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-sm);padding:6px 10px;cursor:pointer;min-height:48px;}
+  .fib-btn:hover,.fib-btn[aria-expanded=true]{border-color:var(--sage);}
+  .fib-btn .car{font-size:0.7rem;color:var(--mid);}
+  .fib-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow-y:auto;background:var(--white);border:1.5px solid var(--sage);border-radius:var(--r-sm);padding:8px;box-shadow:0 14px 30px rgba(0,0,0,0.16);display:none;flex-direction:column;gap:6px;}
+  .fib-list.open{display:flex;}
+  .fib-opt{background:none;border:none;padding:0;cursor:pointer;text-align:left;display:block;}
+  .fib-opt .pill{width:100%;}
+  .fib-opt:hover .pill,.fib-opt:focus .pill{border-color:var(--sage);background:#ebeee4;}
+  .fib-opt[aria-selected=true] .pill{border-color:var(--forest);}
+
+  .rand-wrap{margin-bottom:26px;}
+  .random-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 20px;border:none;border-radius:var(--r-sm);cursor:pointer;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:1.55rem;letter-spacing:0.12em;background:linear-gradient(120deg,#5b2bb8,#8e4be0,#b27af0,#8e4be0,#5b2bb8);background-size:260% 100%;animation:randShift 5s linear infinite,randPulse 2.8s ease-in-out infinite;box-shadow:0 8px 22px rgba(111,60,200,0.38);transition:transform .15s;position:relative;overflow:hidden;}
+  .random-btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,0.35),transparent);transform:skewX(-20deg);animation:randShine 3.6s ease-in-out infinite;}
+  .random-btn:hover{transform:translateY(-2px);}
+  .random-btn:active{transform:scale(0.98);}
+  .random-btn .dice{display:inline-block;font-size:1.5rem;}
+  .random-btn:hover .dice{animation:diceRoll .6s ease;}
+  .rand-sub{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--soft);text-align:center;margin-top:8px;}
+  @keyframes randShift{0%{background-position:0% 0}100%{background-position:260% 0}}
+  @keyframes randPulse{0%,100%{box-shadow:0 8px 22px rgba(111,60,200,0.38)}50%{box-shadow:0 8px 34px rgba(142,75,224,0.62)}}
+  @keyframes randShine{0%,55%{left:-60%}100%{left:130%}}
+  @keyframes diceRoll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.random-btn,.random-btn::after{animation:none;}}
+  .pool-head{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--mid);line-height:1.6;margin-bottom:12px;}
+  .pool-head b{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:0.06em;color:var(--forest);font-weight:400;margin-right:6px;}
+  .pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;margin-bottom:18px;padding:14px;background:var(--cream);border:1.5px solid var(--rule);border-radius:var(--r);}
+  .pool-item{display:flex;flex-direction:column;align-items:stretch;gap:3px;background:none;border:none;padding:0;cursor:pointer;min-width:0;}
+  .pool-item .pill{height:36px;font-size:0.7rem;padding:0 9px;gap:6px;background:var(--white);justify-content:flex-start;transition:all .15s;}
+  .pool-item:hover .pill{border-color:var(--sage);transform:translateY(-1px);}
+  .pool-item.sel .pill{background:var(--forest);border-color:var(--forest);color:#fff;}
+  .pool-item.sel .pill::after{content:'✓';margin-left:auto;color:var(--fern);font-size:0.8rem;}
+  .pool-item.pend{cursor:not-allowed;}
+  .pool-item.pend .pill{border-style:dashed;opacity:0.62;}
+  .pool-item.pend:hover .pill{transform:none;border-color:var(--rule);}
+  .pool-item small{font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--soft);text-align:center;}
+  @media(max-width:768px){
+    .pool{grid-template-columns:1fr 1fr;padding:10px;gap:6px;}
+    .pool-item .pill{font-size:0.62rem;padding:0 7px;}
+    .random-btn{font-size:1.4rem;}
+    .cards-4{grid-template-columns:1fr;}
+    .alloc-row{grid-template-columns:1fr 84px 34px;}
+    .monto-wrap input{font-size:1.6rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Salvador <span>Financiero</span></a>
+  <a href="herramientas.html" class="nav-back">← Regresar a herramientas</a>
+</nav>
+
+<div class="hero-band">
+  <h1><span>Simulador de Ingresos</span><br><span id="rotLine2">con FIBRAs</span></h1>
+  <div class="hero-rule"></div>
+  <p class="hero-sub">Reparte tu inversión entre varias FIBRAs y estima cuánto podrías recibir de distribuciones, y qué parte es resultado fiscal y qué parte es reembolso de capital.</p>
+</div>
+
+<div class="main-grid-wrap"><div class="main-grid">
+  <div class="panel-inputs">
+
+    <div class="rand-wrap">
+      <button type="button" class="random-btn" id="random-ex"><span class="dice">🎲</span> Ejemplo aleatorio</button>
+      <div class="rand-sub">Llena la herramienta con un caso al azar</div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="monto">Monto total a invertir</label>
+      <div class="monto-wrap"><span class="pre">$</span><input type="text" id="monto" value="500,000" inputmode="decimal" autocomplete="off" aria-label="Monto total a invertir en pesos"><span class="suf">MXN</span></div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">¿Cómo lo repartes?</label>
+      <div class="pool-head"><b id="pool-count"></b> <span>Toca una FIBRA para sumarla a tu reparto; tócala otra vez para quitarla.</span></div>
+      <div class="pool" id="pool"></div>
+      <div id="alloc-rows"></div>
+      <div class="alloc-actions">
+        <button type="button" class="mini-btn" id="equal-split">Repartir en partes iguales</button>
+      </div>
+      <div class="sum-line" id="sum-line"></div>
+    </div>
+
+    <div class="input-group" style="margin-bottom:0;">
+      <label class="input-label">Ver resultados</label>
+      <div class="freq-toggle" id="view-toggle" style="max-width:340px;">
+        <button type="button" class="freq-btn active" data-view="mensual">Mensual promedio</button>
+        <button type="button" class="freq-btn" data-view="anual">Anual</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel-results">
+    <div class="fibras-datehint" id="date-hint"></div>
+    <div id="res-placeholder"></div>
+    <div id="res-body">
+      <div class="cards-4">
+        <div class="result-card card-capital"><div class="rc-label">Ingreso mensual promedio</div><div class="rc-value" id="c-mensual">—</div><div class="rc-sub">estimado · distribución anual ÷ 12</div></div>
+        <div class="result-card card-capital"><div class="rc-label">Ingreso anual estimado</div><div class="rc-value" id="c-anual">—</div><div class="rc-sub" id="c-anual-sub"></div></div>
+        <div class="result-card card-fiscal"><div class="rc-label">Resultado fiscal</div><div class="rc-value" id="c-fiscal">—</div><div class="rc-sub" id="c-fiscal-sub"></div></div>
+        <div class="result-card card-reemb"><div class="rc-label">Reembolso de capital</div><div class="rc-value" id="c-reemb">—</div><div class="rc-sub" id="c-reemb-sub"></div></div>
+      </div>
+
+      <div class="chart-section">
+        <div class="chart-wrap" style="height:280px;border-radius:var(--r-sm);"><canvas id="chart-fibras"></canvas></div>
+        <div class="legend-note" id="chart-note"></div>
+      </div>
+
+      <div class="tbl-wrap"><table class="fibras-tbl">
+        <thead><tr><th>FIBRA</th><th>Asignado</th><th>Precio / cert.</th><th>Títulos aprox.</th><th>Yield</th><th>Dist. anual</th><th>Mensual prom.</th><th>Pago</th><th id="th-fiscal">Resultado fiscal</th><th id="th-reemb">Reembolso de capital</th></tr></thead>
+        <tbody id="tbl-body"></tbody>
+        <tfoot id="tbl-foot"></tfoot>
+      </table></div>
+
+      <div class="info-note">
+        <p><strong>¿Qué significa cada parte?</strong> El <strong>resultado fiscal</strong> está sujeto a retención de ISR. El <strong>reembolso de capital</strong> no se grava al recibirse, pero reduce el costo de adquisición de tus certificados (lo que pesa cuando los vendes).</p>
+        <p class="disc">Herramienta informativa: no es asesoría de inversión ni garantiza distribuciones futuras. El ingreso mensual es un promedio (distribución anual ÷ 12); cada FIBRA paga con su propia frecuencia, como se muestra en la tabla.</p>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<footer>
+  <a href="index.html" class="flogo">Salvador <span>Financiero</span></a>
+  <div class="ftext">© 2026 · Maestro en Administración Patrimonial · CDMX, México · Hecho con estrategia ✦</div>
+  <div class="flinks">
+    <a href="terminos-y-condiciones.html">Términos y condiciones</a>
+    <a href="aviso-de-privacidad.html">Aviso de privacidad</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   CONFIGURACIÓN DE FIBRAs — edita SOLO este objeto para actualizar datos.
+   yield: rendimiento por distribución anualizado (%).
+   fiscal + reembolso deben sumar 100 (% de la distribución).
+   frecuencia: texto que se muestra en la tabla.
+   ═══════════════════════════════════════════════════════════════ */
+const FIBRAS_CONFIG = {
+  actualizado: 'diciembre 2026',   // se muestra en la leyenda de la página
+  /* Regla del yield: última distribución anualizada (trimestral ×4, mensual ×12 o guía anual 2026) ÷ precio de referencia.
+     precio = precio de referencia por certificado (MXN). Revisar contra cotización vigente antes de publicar.
+     logo = ruta local en el repo (p. ej. 'img/fibras/fibra-uno.png'); null = pastilla solo con nombre.
+     clave = llave interna de los datos; NUNCA se muestra al visitante.
+     null = dato pendiente: la FIBRA aparece en el selector, pero no se calcula hasta tener el dato. */
+  fibras: {
+    DANHOS:   { clave: 'DANHOS13',   logo: null, nombre: 'Fibra Danhos',          precio: 28.65, yield: 6.28, frecuencia: 'Trimestral', fiscal: 57.6, reembolso: 42.4 },
+    EDUCA:    { clave: 'EDUCA18',    logo: null, nombre: 'Fibra Educa',           precio: 52.00, yield: 5.0,  frecuencia: 'Trimestral', fiscal: 58.2, reembolso: 41.8 },
+    FCFE:     { clave: 'FCFE18',     logo: null, nombre: 'CFE Fibra E',           precio: 23.30, yield: 11.3, frecuencia: 'Trimestral', fiscal: 97.3, reembolso: 2.7 },
+    FHIPO:    { clave: 'FHIPO14',    logo: null, nombre: 'Fibra Hipotecaria',     precio: null,  yield: null, frecuencia: null,         fiscal: null, reembolso: null },
+    FIBRAHD:  { clave: 'FIBRAHD15',  logo: null, nombre: 'Fibra HD',              precio: null,  yield: null, frecuencia: null,         fiscal: null, reembolso: null },
+    FIBRAMQ:  { clave: 'FIBRAMQ12',  logo: null, nombre: 'Fibra Macquarie',       precio: 43.39, yield: 5.65, frecuencia: 'Mensual',    fiscal: 100,  reembolso: 0 },
+    FIBRAPL:  { clave: 'FIBRAPL14',  logo: null, nombre: 'Fibra Prologis',        precio: 86.96, yield: 3.62, frecuencia: 'Trimestral', fiscal: 100,  reembolso: 0 },
+    FIBRAUP:  { clave: 'FIBRAUP18',  logo: null, nombre: 'Fibra Upsite',          precio: null,  yield: null, frecuencia: null,         fiscal: 0,    reembolso: 100 },
+    FIHO:     { clave: 'FIHO12',     logo: null, nombre: 'FibraHotel',            precio: 7.85,  yield: 7.92, frecuencia: 'Trimestral', fiscal: 0,    reembolso: 100 },
+    FINN:     { clave: 'FINN13',     logo: null, nombre: 'Fibra Inn',             precio: 4.78,  yield: 7.32, frecuencia: 'Trimestral', fiscal: 0,    reembolso: 100 },
+    FMTY:     { clave: 'FMTY14',     logo: null, nombre: 'Fibra Mty',             precio: 16.69, yield: 4.81, frecuencia: 'Mensual',    fiscal: 0,    reembolso: 100 },
+    FNOVA:    { clave: 'FNOVA17',    logo: null, nombre: 'Fibra Nova',            precio: 41.88, yield: 5.94, frecuencia: 'Trimestral', fiscal: 0,    reembolso: 100 },
+    FPLUS:    { clave: 'FPLUS16',    logo: null, nombre: 'Fibra Plus',            precio: 5.00,  yield: null, frecuencia: null,         fiscal: null, reembolso: null },
+    FSHOP:    { clave: 'FSHOP13',    logo: null, nombre: 'FibraShop',             precio: 14.14, yield: 5.99, frecuencia: 'Trimestral', fiscal: 0,    reembolso: 100 },
+    FSITES:   { clave: 'FSITES20',   logo: null, nombre: 'Fibra Telesites',       precio: null,  yield: null, frecuencia: 'Trimestral', fiscal: null, reembolso: null },
+    FUNO:     { clave: 'FUNO11',     logo: null, nombre: 'Fibra Uno',             precio: 35.91, yield: 7.57, frecuencia: 'Trimestral', fiscal: 83.2, reembolso: 16.8 },
+    FVIA:     { clave: 'FVIA16',     logo: null, nombre: 'Fibra E Vía',           precio: null,  yield: null, frecuencia: 'Trimestral', fiscal: 100,  reembolso: 0 },
+    INFRAEX:  { clave: 'INFRAEX18',  logo: null, nombre: 'Fibra Infraex',         precio: null,  yield: null, frecuencia: 'Trimestral', fiscal: null, reembolso: null },
+    NEXT:     { clave: 'NEXT25',     logo: null, nombre: 'Fibra Next',            precio: 100.00,yield: 6.6,  frecuencia: 'Trimestral', fiscal: 100,  reembolso: 0 },
+    PLIFE:    { clave: 'PLIFE26',    logo: null, nombre: 'Fibra Park Life',       precio: null,  yield: null, frecuencia: null,         fiscal: 0,    reembolso: 100 },
+    STORAGE:  { clave: 'STORAGE18',  logo: null, nombre: 'Fibra Storage',         precio: null,  yield: null, frecuencia: 'Anual',      fiscal: 78.3, reembolso: 21.7 }
+  }
+};
+
+(function(){
+  const F = FIBRAS_CONFIG.fibras;
+  const TICKERS = Object.keys(F).sort((a, b) => F[a].nombre.localeCompare(F[b].nombre, 'es'));
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const pill = (t, sm) => '<span class="pill' + (sm ? ' sm' : '') + '">' + (F[t].logo ? '<img src="' + esc(F[t].logo) + '" alt="" loading="lazy">' : '') + '<span>' + esc(F[t].nombre) + '</span></span>';
+  const completa = t => { const c = F[t]; return [c.precio, c.yield, c.fiscal, c.reembolso].every(v => typeof v === 'number') && !!c.frecuencia; };
+  const COMPLETAS = TICKERS.filter(completa);
+  const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
+  const fmtPct = n => (Math.round(n * 10) / 10).toLocaleString('es-MX') + '%';
+  const COLOR_FISCAL = '#3a7d44', COLOR_REEMB = '#c47d0e';
+
+  let monto = 500000, view = 'mensual', chart = null;
+  let rows = [ {t:'DANHOS', p:50}, {t:'FUNO', p:50} ];
+
+  const $ = id => document.getElementById(id);
+
+  $('date-hint').innerHTML = '<b>Datos anualizados a ' + FIBRAS_CONFIG.actualizado + '</b> — las distribuciones son estimaciones y pueden variar.';
+
+  function renderPool(){
+    $('pool-count').textContent = TICKERS.length + ' FIBRAs';
+    $('pool').innerHTML = TICKERS.map(t => {
+      const sel = rows.some(r => r.t === t), ok = completa(t);
+      return '<button type="button" class="pool-item' + (sel ? ' sel' : '') + (ok ? '' : ' pend') + '" data-t="' + t + '" aria-pressed="' + sel + '"' + (ok ? '' : ' aria-disabled="true"') + '>' + pill(t) + (ok ? '' : '<small>datos en actualización</small>') + '</button>';
+    }).join('');
+    $('pool').querySelectorAll('.pool-item').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.t; if(!completa(t)) return;
+      const i = rows.findIndex(r => r.t === t);
+      if(i >= 0) rows.splice(i, 1); else rows.push({ t, p: 0 });
+      renderRows(); update();
+    }));
+  }
+
+  let openList = null;
+  function closeList(){ if(openList){ openList.classList.remove('open'); const bt = openList.previousElementSibling; if(bt) bt.setAttribute('aria-expanded', 'false'); openList = null; } }
+  document.addEventListener('click', e => { if(openList && !e.target.closest('.fib-pick')) closeList(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeList(); });
+
+  function renderRows(){
+    const wrap = $('alloc-rows'); wrap.innerHTML = ''; openList = null;
+    rows.forEach((r, i) => {
+      const d = document.createElement('div'); d.className = 'alloc-row';
+      d.innerHTML = '<div class="fib-pick"><button type="button" class="fib-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Elegir FIBRA">' + pill(r.t) + '<span class="car">▾</span></button>'
+        + '<div class="fib-list" role="listbox">' + TICKERS.map(t => '<button type="button" class="fib-opt" role="option" data-t="' + t + '" aria-selected="' + (t === r.t) + '">' + pill(t) + '</button>').join('') + '</div></div>'
+        + '<div class="pct-wrap"><input type="number" min="0" max="100" step="1" inputmode="decimal" value="' + r.p + '" aria-label="Porcentaje"><span>%</span></div>'
+        + '<button type="button" class="rm-btn" title="Quitar" aria-label="Quitar FIBRA">✕</button>';
+      const btn = d.querySelector('.fib-btn'), list = d.querySelector('.fib-list');
+      btn.addEventListener('click', e => { e.stopPropagation(); const was = list.classList.contains('open'); closeList(); if(!was){ list.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); openList = list; } });
+      list.querySelectorAll('.fib-opt').forEach(o => o.addEventListener('click', () => { rows[i].t = o.dataset.t; renderRows(); update(); }));
+      d.querySelector('input').addEventListener('input', e => { rows[i].p = parseFloat(e.target.value) || 0; update(); });
+      d.querySelector('.rm-btn').addEventListener('click', () => { if(rows.length > 1){ rows.splice(i, 1); renderRows(); update(); } });
+      wrap.appendChild(d);
+    });
+    renderPool();
+  }
+
+  function calcRows(){
+    return rows.map(r => {
+      const c = F[r.t], asign = monto * r.p / 100, anual = asign * c.yield / 100;
+      return { t: r.t, nombre: c.nombre, p: r.p, precio: c.precio, titulos: Math.floor(asign / c.precio), yield: c.yield, freq: c.frecuencia, fiscalPct: c.fiscal, reembPct: c.reembolso,
+               asign, anual, mensual: anual / 12, fiscal: anual * c.fiscal / 100, reemb: anual * c.reembolso / 100 };
+    });
+  }
+
+  function update(){
+    const suma = rows.reduce((a, r) => a + r.p, 0);
+    const sl = $('sum-line'), diff = Math.round((100 - suma) * 100) / 100;
+    const cuadra = Math.abs(diff) < 0.005;
+    sl.className = 'sum-line ' + (cuadra ? 'ok' : 'bad');
+    sl.textContent = cuadra ? 'Suma: 100% ✓' : 'Suma: ' + (Math.round(suma * 100) / 100) + '% — ' + (diff > 0 ? 'te falta ' + diff + '%' : 'te pasas por ' + (-diff) + '%') + ' para llegar a 100%';
+
+    const ph = $('res-placeholder'), body = $('res-body');
+    if(!(monto > 0)){ ph.innerHTML = '<div class="placeholder-res">Escribe el monto que quieres invertir para ver tu estimado.</div>'; body.style.display = 'none'; return; }
+    if(!cuadra){ ph.innerHTML = '<div class="fibras-warn">Los porcentajes deben sumar 100% para calcular. Ahora suman ' + (Math.round(suma * 100) / 100) + '%. Ajusta las filas o usa «Repartir en partes iguales».</div>'; body.style.display = 'none'; return; }
+    const pend = rows.filter(r => !completa(r.t)).map(r => F[r.t].nombre);
+    if(pend.length){ ph.innerHTML = '<div class="fibras-warn">Datos en actualización para: ' + pend.join(', ') + '. Por ahora no se puede calcular con esa FIBRA; elige otra o ajusta el reparto.</div>'; body.style.display = 'none'; return; }
+    ph.innerHTML = ''; body.style.display = 'block';
+
+    const data = calcRows();
+    const tot = data.reduce((a, d) => ({ anual: a.anual + d.anual, fiscal: a.fiscal + d.fiscal, reemb: a.reemb + d.reemb }), { anual: 0, fiscal: 0, reemb: 0 });
+    const k = view === 'mensual' ? 1 / 12 : 1, unidad = view === 'mensual' ? 'al mes (promedio)' : 'al año';
+
+    $('c-mensual').textContent = fmt(tot.anual / 12);
+    $('c-anual').textContent = fmt(tot.anual);
+    $('c-anual-sub').textContent = 'rendimiento ponderado ' + fmtPct(monto > 0 ? tot.anual / monto * 100 : 0);
+    $('c-fiscal').textContent = fmt(tot.fiscal * k);
+    $('c-reemb').textContent = fmt(tot.reemb * k);
+    const pf = tot.anual > 0 ? tot.fiscal / tot.anual * 100 : 0;
+    $('c-fiscal-sub').textContent = fmtPct(pf) + ' del ingreso · ' + unidad;
+    $('c-reemb-sub').textContent = fmtPct(100 - pf) + ' del ingreso · ' + unidad;
+
+    $('th-fiscal').textContent = 'Resultado fiscal (' + (view === 'mensual' ? 'mes' : 'año') + ')';
+    $('th-reemb').textContent = 'Reembolso de capital (' + (view === 'mensual' ? 'mes' : 'año') + ')';
+    $('tbl-body').innerHTML = data.map(d => '<tr><td>' + pill(d.t, true) + '<small>' + fmtPct(d.p) + ' del monto</small></td><td>' + fmt(d.asign) + '</td><td>$' + d.precio.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td><td>≈ ' + d.titulos.toLocaleString('es-MX') + ' títulos</td><td>' + fmtPct(d.yield) + '</td><td>' + fmt(d.anual) + '</td><td>' + fmt(d.mensual) + '</td><td>' + d.freq + '</td>'
+      + '<td>' + fmt(d.fiscal * k) + '<small>' + fmtPct(d.fiscalPct) + '</small></td><td>' + fmt(d.reemb * k) + '<small>' + fmtPct(d.reembPct) + '</small></td></tr>').join('');
+    $('tbl-foot').innerHTML = '<tr><td>Total</td><td>' + fmt(monto) + '</td><td>—</td><td>—</td><td>' + fmtPct(tot.anual / monto * 100) + '</td><td>' + fmt(tot.anual) + '</td><td>' + fmt(tot.anual / 12) + '</td><td>—</td><td>' + fmt(tot.fiscal * k) + '<small>' + fmtPct(pf) + '</small></td><td>' + fmt(tot.reemb * k) + '<small>' + fmtPct(100 - pf) + '</small></td></tr>';
+
+    $('chart-note').textContent = 'Cada barra es la distribución estimada de una FIBRA (' + (view === 'mensual' ? 'promedio mensual' : 'anual') + '), dividida en resultado fiscal y reembolso de capital.';
+    renderChart(data, k);
+  }
+
+  function renderChart(data, k){
+    const labels = data.map(d => F[d.t].nombre), fis = data.map(d => Math.round(d.fiscal * k)), rem = data.map(d => Math.round(d.reemb * k));
+    if(typeof Chart === 'undefined') return;
+    if(chart){ chart.data.labels = labels; chart.data.datasets[0].data = fis; chart.data.datasets[1].data = rem; chart.update(); return; }
+    chart = new Chart($('chart-fibras'), {
+      type: 'bar',
+      data: { labels, datasets: [
+        { label: 'Resultado fiscal', data: fis, backgroundColor: COLOR_FISCAL, borderRadius: 3 },
+        { label: 'Reembolso de capital', data: rem, backgroundColor: COLOR_REEMB, borderRadius: 3 }
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { family: 'DM Mono', size: 11 }, color: '#1c3a1e', boxWidth: 12 } },
+          tooltip: { callbacks: {
+            label: c => { const t = c.chart.data.datasets.reduce((a, ds) => a + ds.data[c.dataIndex], 0); return ' ' + c.dataset.label + ': ' + fmt(c.parsed.y) + (t ? ' (' + Math.round(c.parsed.y / t * 100) + '%)' : ''); },
+            footer: items => 'Total: ' + fmt(items.reduce((a, i) => a + i.parsed.y, 0))
+          } }
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'DM Mono', size: 10 }, color: 'rgba(28,58,30,0.6)' } },
+          y: { stacked: true, grid: { color: 'rgba(28,58,30,0.08)' }, ticks: { font: { family: 'DM Mono', size: 10 }, color: 'rgba(28,58,30,0.45)', callback: v => '$' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v) } }
+        }
+      }
+    });
+  }
+
+  $('random-ex').addEventListener('click', () => {
+    const prev = JSON.stringify([monto, rows]);
+    let nm, nr;
+    do {
+      nm = (Math.floor(Math.random() * 20) + 1) * 50000 + 0; if(nm > 1000000) nm = 1000000;
+      if(Math.random() < 0.5) nm = Math.max(50000, nm - 0);
+      const n = 3 + Math.floor(Math.random() * 3);
+      const pool = COMPLETAS.slice().sort(() => Math.random() - 0.5).slice(0, n);
+      const u = new Array(n).fill(1);                      // bloques de 5%, mínimo 5% cada uno (20 bloques = 100%)
+      for(let k = 0; k < 20 - n; k++) u[Math.floor(Math.random() * n)]++;
+      nr = pool.map((t, i) => ({ t, p: u[i] * 5 }));
+    } while(JSON.stringify([nm, nr]) === prev);
+    monto = nm; rows = nr; $('monto').value = nm.toLocaleString('en-US');
+    renderRows(); update();
+  });
+  const montoEl = $('monto');
+  function fmtMontoInput(){
+    const raw = montoEl.value, caret = montoEl.selectionStart || 0;
+    const digitsBefore = raw.slice(0, caret).replace(/[^0-9.]/g, '').length;
+    let clean = raw.replace(/[^0-9.]/g, ''); const dot = clean.indexOf('.');
+    if(dot >= 0) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+    const parts = clean.split('.'); parts[0] = parts[0].replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const out = parts.join('.'); montoEl.value = out;
+    let pos = 0, seen = 0; while(pos < out.length && seen < digitsBefore){ if(/[0-9.]/.test(out[pos])) seen++; pos++; }
+    try { montoEl.setSelectionRange(pos, pos); } catch(e){}
+    monto = parseFloat(clean) || 0; update();
+  }
+  montoEl.addEventListener('input', fmtMontoInput);
+  $('equal-split').addEventListener('click', () => { const n = rows.length, base = Math.floor(10000 / n) / 100; rows.forEach((r, i) => r.p = i === n - 1 ? Math.round((100 - base * (n - 1)) * 100) / 100 : base); renderRows(); update(); });
+  document.querySelectorAll('#view-toggle .freq-btn').forEach(b => b.addEventListener('click', function(){
+    view = this.dataset.view;
+    document.querySelectorAll('#view-toggle .freq-btn').forEach(x => x.classList.toggle('active', x === this));
+    update();
+  }));
+
+  renderRows(); update();
+})();
+</script>
+</body>
+</html>
