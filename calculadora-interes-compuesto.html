@@ -73,6 +73,12 @@
 
   .inversion-selector{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;margin-bottom:10px;}
   .inv-btn{font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.02em;padding:12px 4px;border:1.5px solid var(--rule);background:var(--white);color:var(--mid);cursor:pointer;text-align:center;transition:all .18s;border-radius:var(--r-sm);}
+  .freq-toggle{display:flex;gap:0;margin-bottom:14px;max-width:260px;}
+  .freq-btn{flex:1;font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:10px 6px;border:1.5px solid var(--rule);background:var(--white);color:var(--mid);cursor:pointer;transition:all .18s;}
+  .freq-btn:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm);}
+  .freq-btn:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0;border-left:none;}
+  .freq-btn.active{background:var(--forest);border-color:var(--forest);color:var(--white);}
+  .freq-equiv{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--soft);margin-top:10px;}
   .inv-btn:hover{border-color:var(--sage);color:var(--forest);}
   .inv-btn.active{background:var(--forest);border-color:var(--forest);color:var(--white);box-shadow:0 4px 12px rgba(28,58,30,0.3);}
 
@@ -215,7 +221,11 @@
     </div>
 
     <div class="input-group">
-      <label class="input-label">Aportación mensual aproximada</label>
+      <label class="input-label" id="label-aportacion">Aportación mensual aproximada</label>
+      <div class="freq-toggle" id="freq-toggle">
+        <button type="button" class="freq-btn active" data-freq="mensual">Mensual</button>
+        <button type="button" class="freq-btn" data-freq="semanal">Semanal</button>
+      </div>
       <div class="input-value" id="display-mensual">— <span>MXN / mes</span></div>
       <div class="inversion-selector" id="inv-selector">
         <button class="inv-btn" data-val="1000">$1,000</button>
@@ -233,6 +243,7 @@
         <input type="number" id="custom-mensual" placeholder="Ej. 30,000 MXN" min="100" step="100">
         <button class="custom-apply-btn" id="apply-mensual">Aplicar</button>
       </div>
+      <div class="freq-equiv" id="freq-equiv"></div>
     </div>
 
     <div class="input-group">
@@ -341,6 +352,11 @@
 <script>
   const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
   let capital = 1000, mensual = 2000, tasa = 5, anos = 5;
+  let freq = 'mensual'; // 'mensual' (12 aportaciones/año) | 'semanal' (52 aportaciones/año)
+  const PRESETS = { mensual: [1000,1200,2000,2500,5000,8000,10000,15000,20000], semanal: [250,300,500,625,1000,1500,2000,3000,5000] };
+  const DEFAULT_AMT = { mensual: 2000, semanal: 500 };
+  const periodosAnio = () => freq === 'semanal' ? 52 : 12;
+  const tasaPeriodo = () => Math.pow(1 + tasa / 100, 1 / periodosAnio()) - 1;
   let zoomDesde = 0, zoomHasta = 5;
   let chart;
   let fullData = { labels: [], dA: [], dT: [], dI: [] };
@@ -349,15 +365,23 @@
   const COLOR_CAPITAL = '#4a9e6a';
   const COLOR_INTERES = '#c47d0e';
 
-  function semanalLabel(m){ return '$' + Math.round(m / 4).toLocaleString('es-MX') + ' a la semana'; }
+  function equivLabel(){
+    return freq === 'semanal'
+      ? fmt(mensual) + ' semanales ≈ ' + fmt(mensual * 52 / 12) + ' mensuales en promedio'
+      : fmt(mensual) + ' mensuales ≈ ' + fmt(mensual * 12 / 52) + ' semanales en promedio';
+  }
   function updateCapitalDisplay(){ document.getElementById('display-capital').innerHTML = fmt(capital) + ' <span>MXN</span>'; document.getElementById('slider-capital').value = Math.min(capital, 500000); }
-  function updateMensualDisplay(){ document.getElementById('display-mensual').innerHTML = fmt(mensual) + ` <span>MXN / mes · ${semanalLabel(mensual)}</span>`; }
+  function updateMensualDisplay(){
+    document.getElementById('display-mensual').innerHTML = fmt(mensual) + ` <span>MXN / ${freq === 'semanal' ? 'semana' : 'mes'}</span>`;
+    document.getElementById('freq-equiv').textContent = equivLabel();
+    document.getElementById('label-aportacion').textContent = freq === 'semanal' ? 'Aportación semanal aproximada' : 'Aportación mensual aproximada';
+  }
 
   function buildFullData(){
-    const r = tasa / 100 / 12;
+    const r = tasaPeriodo(), ppa = periodosAnio();
     fullData.labels = []; fullData.dA = []; fullData.dT = []; fullData.dI = [];
     for(let y = 0; y <= anos; y++){
-      const m = y * 12; let tot = capital;
+      const m = y * ppa; let tot = capital;
       for(let i = 0; i < m; i++) tot = tot * (1 + r) + mensual;
       const aport = Math.round(capital + mensual * m);
       const total = Math.round(tot);
@@ -457,7 +481,7 @@
       if(chart){ chart.data.labels=[]; chart.data.datasets[0].data=[]; chart.data.datasets[1].data=[]; chart.data.datasets[2].data=[]; chart.update('none'); }
       return;
     }
-    const r = tasa / 100 / 12, n = anos * 12;
+    const r = tasaPeriodo(), n = anos * periodosAnio();
     const aportado = capital + mensual * n;
     let total = capital;
     for(let i = 0; i < n; i++) total = total * (1 + r) + mensual;
@@ -468,7 +492,7 @@
     document.getElementById('res-aportado').textContent = fmt(aportado);
     document.getElementById('res-interes').textContent  = fmt(interes);
     document.getElementById('res-total').textContent    = fmt(total);
-    document.getElementById('res-sub').textContent = `en ${anos} año${anos > 1 ? 's' : ''} · rendimiento al ${tasa}% anual`;
+    document.getElementById('res-sub').textContent = `en ${anos} año${anos > 1 ? 's' : ''} · aportación ${freq} · rendimiento al ${tasa}% anual`;
     document.getElementById('stamp-mult').textContent = (total / aportado).toFixed(1) + 'x tu dinero';
     document.getElementById('stamp-caption').textContent = `Eso es lo que tendrías en ${anos} año${anos>1?'s':''}, con esta estrategia.`;
     document.getElementById('insight-text').innerHTML = pct >= 50
@@ -498,6 +522,20 @@
     calcular(); // calcular() ya pone zoomDesde=0, zoomHasta=anos
   });
 
+  // Frecuencia de aportación (mensual / semanal)
+  function setFreq(f){
+    freq = f;
+    document.querySelectorAll('.freq-btn').forEach(b => b.classList.toggle('active', b.dataset.freq === f));
+    const btns = document.querySelectorAll('.inv-btn');
+    PRESETS[f].forEach((v, k) => { if(btns[k]){ btns[k].dataset.val = v; btns[k].textContent = fmt(v); btns[k].classList.toggle('active', v === DEFAULT_AMT[f]); } });
+    document.getElementById('custom-mensual').value = '';
+    document.getElementById('custom-mensual').placeholder = f === 'semanal' ? 'Ej. 1,500 MXN' : 'Ej. 30,000 MXN';
+    document.getElementById('custom-mensual').min = f === 'semanal' ? 25 : 100;
+    mensual = DEFAULT_AMT[f];
+    updateMensualDisplay(); calcular();
+  }
+  document.querySelectorAll('.freq-btn').forEach(b => b.addEventListener('click', function(){ if(this.dataset.freq !== freq) setFreq(this.dataset.freq); }));
+
   // Inicialización — asegura que el pie y los resultados coincidan con los sliders desde la primera carga
   updateCapitalDisplay();
   updateMensualDisplay();
@@ -512,7 +550,7 @@
   document.querySelectorAll('.inv-btn').forEach(btn => {
     btn.addEventListener('click', function(){ document.querySelectorAll('.inv-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); document.getElementById('custom-mensual').value = ''; mensual = +this.dataset.val; updateMensualDisplay(); calcular(); });
   });
-  function applyCustomMensual(){ const v = parseInt(document.getElementById('custom-mensual').value); if(v && v >= 100){ document.querySelectorAll('.inv-btn').forEach(b => b.classList.remove('active')); mensual = v; updateMensualDisplay(); calcular(); } }
+  function applyCustomMensual(){ const v = parseInt(document.getElementById('custom-mensual').value); if(v && v >= (freq === 'semanal' ? 25 : 100)){ document.querySelectorAll('.inv-btn').forEach(b => b.classList.remove('active')); mensual = v; updateMensualDisplay(); calcular(); } }
   document.getElementById('apply-mensual').addEventListener('click', applyCustomMensual);
   document.getElementById('custom-mensual').addEventListener('keydown', e => { if(e.key === 'Enter') applyCustomMensual(); });
 
