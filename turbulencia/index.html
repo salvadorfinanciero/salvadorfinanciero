@@ -101,6 +101,18 @@
       .dest.selected { border-color: var(--amber); background: var(--card); box-shadow: 0 0 0 3px rgba(242,168,29,.25); }
       /* Con 7 destinos, la última tarjeta ocupa la fila completa */
       .dest-grid .dest:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      /* Celulares angostos: íconos y márgenes más compactos para que
+         las dos columnas quepan completas dentro de la tarjeta */
+      @media (max-width: 385px) {
+        .dest-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+        .dest { padding: 10px 8px; gap: 8px; font-size: .98rem; }
+        .dest > span { min-width: 0; overflow-wrap: break-word; }
+        .dest svg { width: 40px; height: 40px; border-radius: 12px; padding: 8px; }
+        .dest small { font-size: .76rem; }
+      }
+      @media (max-width: 340px) {
+        .dest { flex-direction: column; align-items: flex-start; }
+      }
       .btn-main {
         width: 100%; margin-top: 18px; border: none; border-radius: 16px;
         background: var(--amber); color: #231600; font-size: 1.2rem; font-weight: 800;
