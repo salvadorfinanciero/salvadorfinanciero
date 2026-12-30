@@ -99,7 +99,7 @@
       .dest svg { width: 54px; height: 54px; flex: none; color: #fff; background: var(--navy); border-radius: 15px; padding: 12px; }
       .dest small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .8rem; }
       .dest.selected { border-color: var(--amber); background: var(--card); box-shadow: 0 0 0 3px rgba(242,168,29,.25); }
-      /* Con 7 centros, la última tarjeta ocupa la fila completa */
+      /* Con 7 destinos, la última tarjeta ocupa la fila completa */
       .dest-grid .dest:last-child:nth-child(odd) { grid-column: 1 / -1; }
       .btn-main {
         width: 100%; margin-top: 18px; border: none; border-radius: 16px;
@@ -1096,7 +1096,7 @@
           <svg class="plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z"/></svg>
           <h1>Turbulencia<br />de 5 minutos</h1>
           <p class="tagline">De pasajeros a tripulación.</p>
-          <p>Te toca una situación real de tu centro. Respóndela paso a paso y tu tarjeta se va armando. Cuando el reloj llegue a cero, se cierra el vuelo: te quedas con lo que construiste.</p>
+          <p>Te toca una situación real de tu Ambiente Educativo Comunitario (AEC). Respóndela paso a paso y tu tarjeta se va armando. Cuando el reloj llegue a cero, se cierra el vuelo: te quedas con lo que construiste.</p>
           <div class="rules">
             <span>⏱ 5:00 en pantalla, sin pausa</span>
             <span>Sin equipos: es individual</span>
@@ -1118,8 +1118,8 @@
         </div>
 
         <div class="card">
-          <h2>¿A qué centro vas?</h2>
-          <p class="hint">Elige el tuyo. A cada quien le toca una situación distinta, aunque vayan al mismo centro: nadie se copia.</p>
+          <h2>¿A qué Ambiente Educativo Comunitario (AEC) vas?</h2>
+          <p class="hint">Elige el tuyo. A cada quien le toca una situación distinta, aunque vayan al mismo AEC: nadie se copia.</p>
           <div class="dest-grid" id="dest-grid"></div>
         </div>
 
@@ -1128,7 +1128,7 @@
         </div>
 
         <button class="btn-main hidden" id="btn-start" disabled aria-hidden="true" tabindex="-1">✈ Iniciar — empieza el reloj</button>
-        <p class="fineprint">Toca tu centro: se abrirá tu ventana de despegue para confirmar y deslizar para iniciar. No hay que memorizar los pasos: es el orden en que pasan las cosas.</p>
+        <p class="fineprint">Toca tu AEC: se abrirá tu ventana de despegue para confirmar y deslizar para iniciar. No hay que memorizar los pasos: es el orden en que pasan las cosas.</p>
       </section>
 
       <!-- ============ PLAY BAR ============ -->
@@ -1247,13 +1247,13 @@
     <!-- ============ MODAL CONFIRMACIÓN DESTINO ============ -->
     <div id="dest-modal" class="dest-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-dest-name">
       <div class="modal-wrap">
-        <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar y cambiar de centro">✕</button>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar y cambiar de AEC">✕</button>
         <div class="modal-card">
           <div class="modal-icon" id="modal-icon"></div>
           <div class="modal-kicker">✈ Destino seleccionado</div>
           <h3 id="modal-dest-name">—</h3>
           <p class="modal-sub" id="modal-dest-sub">—</p>
-          <p class="modal-hint">¿Es tu centro? <b>Desliza el avión hasta el final</b> para despegar. Si te equivocaste, cierra con la <b>✕</b> de arriba y elige otro.</p>
+          <p class="modal-hint">¿Es tu AEC? <b>Desliza el avión hasta el final</b> para despegar. Si te equivocaste, cierra con la <b>✕</b> de arriba y elige otro.</p>
           <div class="slide-track" id="slide-track">
             <div class="slide-fill" id="slide-fill"></div>
             <div class="slide-label" id="slide-label"><span>Desliza para iniciar vuelo</span><span class="slide-chevrons" aria-hidden="true">›››</span></div>
@@ -1339,11 +1339,11 @@
         { id: "biblioteca", name: "Biblioteca", sub: "Niños y adolescentes · libros, retos y visitas nuevas", icon: IC("M12 6c-1.8-1.6-4-2-7-2v14c3 .2 5.2.8 7 2 1.8-1.2 4-1.8 7-2V4c-3 .2-5.2.8-7 2zM12 6v14") },
         { id: "ceiba", name: "CEIBA y CEIBACH", sub: "Adultos que estudian · aquí eres guía, no jefe", icon: IC("M2.5 9.5L12 4.5l9.5 5L12 14.5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M21.5 9.5V15") },
         { id: "mujer", name: "Dirección de la Mujer", sub: "Mujeres y niños · talleres y sesiones", icon: IC("M10 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 20.5c.8-3.8 3.4-5.8 6.5-5.8 1.2 0 2.3.3 3.3.8M17.5 13.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM15.8 15.3c2.3.3 4 1.9 4.6 4.2") },
-        { id: "salle", name: "Talleres en La Salle", sub: "En la universidad · talleres sabatinos y del centro", icon: IC("M3 9.5L12 4l9 5.5M4.5 9.5v8M9 9.5v8M15 9.5v8M19.5 9.5v8M3 20.5h18M3 17.5h18") }
+        { id: "salle", name: "Talleres en La Salle", sub: "En la universidad · talleres sabatinos y del AEC", icon: IC("M3 9.5L12 4l9 5.5M4.5 9.5v8M9 9.5v8M15 9.5v8M19.5 9.5v8M3 20.5h18M3 17.5h18") }
       ];
 
-      /* Banco de situaciones: 3 por centro real (listas y contexto del
-         Centro Comunitario La Salle Neza). La que te toca es aleatoria.
+      /* Banco de situaciones: 3 por AEC real (listas y contexto de
+         La Salle Neza). La que te toca es aleatoria.
          Todo lo correcto sale de las tarjetas: los 5 pasos y el semáforo. */
       var SITUATIONS = {
         primaria: [
@@ -1370,14 +1370,14 @@
             nivel: "Amarillo", canaliza: false, aviso: "al encargado de la parroquia",
             primero: "Respiras, no te ríes ni regañas: agradeces la pregunta con calma y anotas las dudas para el encargado." },
           { titulo: "Los papás no llegan por los niños",
-            texto: "Terminó el taller en la parroquia y dos niños siguen esperando: sus papás llevan 30 minutos de retraso y no contestan. Tu equipo ya tiene que irse y no hay otro adulto del centro.",
+            texto: "Terminó el taller en la parroquia y dos niños siguen esperando: sus papás llevan 30 minutos de retraso y no contestan. Tu equipo ya tiene que irse y no hay otro adulto del AEC.",
             nivel: "Amarillo", canaliza: true, aviso: "al encargado de la parroquia, y nadie deja solos a los niños",
             primero: "Te quedas con los niños, a la vista de todos: nadie se queda solo porque el equipo «ya se va»." }
         ],
         adulto: [
           { titulo: "Se marea a media actividad",
             texto: "En el club de adultos mayores, a media actividad con movimiento, una señora se detiene, se agarra de la silla y dice que se siente mareada. Se ve pálida y le cuesta mantener el equilibrio.",
-            nivel: "Amarillo", canaliza: true, aviso: "a la encargada del centro y, si el mareo no se le pasa, al 911",
+            nivel: "Amarillo", canaliza: true, aviso: "a la encargada del AEC y, si el mareo no se le pasa, al 911",
             primero: "La ayudas a sentarse despacio, ahí mismo, y te quedas junto a ella hablándole con calma." },
           { titulo: "La discusión por el lugar en el dominó",
             texto: "En el club, dos señores discuten fuerte por un lugar en la mesa de dominó: ya alzaron la voz, uno se paró de golpe y los demás participantes se alteraron y miran incómodos.",
@@ -1433,15 +1433,15 @@
         salle: [
           { titulo: "Llegaron solo dos personas",
             texto: "Es sábado en los talleres de la universidad: tu equipo preparó el taller toda la semana y llegaron solo dos personas. Se miran entre ustedes, desanimados, y alguien suelta: «¿Para qué lo damos?»",
-            nivel: "Verde", canaliza: false, aviso: "a la coordinación del centro",
+            nivel: "Verde", canaliza: false, aviso: "a la coordinación del AEC",
             primero: "Respiran y se acomodan: dos personas se merecen el taller completo, no la versión desanimada." },
           { titulo: "«Este lugar no es para mí»",
             texto: "Una señora de la comunidad entró al taller «solo a ver»: se sentó hasta atrás, junto a la puerta, y te dice bajito que siente que la universidad «no es para gente como ella».",
-            nivel: "Verde", canaliza: false, aviso: "a la coordinación del centro",
+            nivel: "Verde", canaliza: false, aviso: "a la coordinación del AEC",
             primero: "Te acercas sin hacer ruido: le sonríes, le ofreces un lugar junto a ti y cero discursos." },
           { titulo: "Se fue la luz a media sesión",
             texto: "A media sesión del taller se va la luz del salón y la bocina deja de funcionar. El grupo ya está formado, en penumbra, y la gente se impacienta y empieza a pararse de sus lugares.",
-            nivel: "Amarillo", canaliza: false, aviso: "a la coordinación del centro y a mantenimiento del salón",
+            nivel: "Amarillo", canaliza: false, aviso: "a la coordinación del AEC y a mantenimiento del salón",
             primero: "Voz tranquila y clara: «Seguimos, no se preocupen» — y juntas al grupo antes de que se disperse." }
         ]
       };
@@ -1493,10 +1493,10 @@
         mujer: [
           { orden: ["Una participante empieza a contar algo personal frente al grupo", "Se le quiebra la voz a media frase", "El grupo entero se queda en silencio, sin saber qué hacer"],
             frase: ["Te sientas junto a ella y le ofreces agua y un pañuelo, sin pedirle que siga contando", "tú, que estás en su mesa", "ahora mismo, mientras yo le doy aire al grupo", "y me avisas si necesita salir un momento a respirar, ¿va?"] },
-          { orden: ["Una niña de 6 años quedó sola en la entrada del centro", "Su mamá entró a su sesión y nadie quedó a cargo de ella", "La niña ya se paró dos veces a buscarla, llorando"],
+          { orden: ["Una niña de 6 años quedó sola en la entrada del AEC", "Su mamá entró a su sesión y nadie quedó a cargo de ella", "La niña ya se paró dos veces a buscarla, llorando"],
             frase: ["Te quedas con la niña, a la vista de todos, y le ofreces colores para dibujar", "tú, que estás junto a la entrada", "ahora mismo, hasta que su mamá salga de la sesión", "y me confirmas en cuanto estén juntas otra vez, ¿va?"] },
           { orden: ["Dos participantes tuvieron un malentendido por un comentario del taller", "Una se levanta y recoge sus cosas", "Dice que ya no va a volver al taller"],
-            frase: ["La acompañas a la puerta y la escuchas un momento, sin tratar de convencerla", "tú, que te llevas bien con ella", "ahora mismo, antes de que salga del centro", "y me cuentas qué te dijo, para hablarlo con la facilitadora, ¿va?"] }
+            frase: ["La acompañas a la puerta y la escuchas un momento, sin tratar de convencerla", "tú, que te llevas bien con ella", "ahora mismo, antes de que salga del AEC", "y me cuentas qué te dijo, para hablarlo con la facilitadora, ¿va?"] }
         ],
         salle: [
           { orden: ["El equipo preparó el taller durante toda la semana", "Es sábado y llegaron solo dos personas al taller", "Alguien del equipo suelta: «¿Para qué lo damos?»"],
