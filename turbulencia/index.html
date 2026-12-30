@@ -1320,6 +1320,16 @@
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2a81d"/></svg>',
         '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="#178a52"/></svg>'
       ];
+      /* SOLO para la pregunta de color («¿de qué color es esta
+         turbulencia?»): círculos rellenos cuyo color COINCIDE con la
+         palabra de su opción — la figura refuerza el texto en vez de
+         contradecirlo, para que nadie se lleve un tache por tocar
+         el color equivocado con el reloj corriendo */
+      var COLOR_CIRCLES = {
+        Rojo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d92b2b"/></svg>',
+        Amarillo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2a81d"/></svg>',
+        Verde: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#178a52"/></svg>'
+      };
       var GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
 
       var DESTINATIONS = [
@@ -1568,8 +1578,8 @@
           Amarillo: "Amarillo — Necesita atención inmediata y avisar al encargado; si se ignora, puede crecer y complicarse.",
           Rojo: "Rojo — Hay una persona en riesgo o algo que supera al equipo: se actúa y se canaliza de inmediato."
         };
-        qs.push({ s: 1, prompt: "Con lo que leíste, ¿de qué color es esta turbulencia?",
-          options: shuffle(["Verde", "Amarillo", "Rojo"].map(function (n) { return opt(niveles[n], n === sit.nivel); })) });
+        qs.push({ s: 1, colorQ: true, prompt: "Con lo que leíste, ¿de qué color es esta turbulencia?",
+          options: shuffle(["Verde", "Amarillo", "Rojo"].map(function (n) { var o = opt(niveles[n], n === sit.nivel); o.color = n; return o; })) });
         qs.push({ s: 1, prompt: "Al evaluar, ¿qué miras PRIMERO?",
           options: shuffle([ opt("A las personas: qué está pasando con " + sit.quien + " y si alguien necesita ayuda ya, antes que cualquier otra cosa.", true),
             opt("El material y el reloj: cuánto se va a retrasar la sesión por " + sit.foco + " y qué se alcanza a recuperar después."),
@@ -1758,7 +1768,7 @@
           q.options.forEach(function (o, oi) {
             var b = document.createElement("button");
             b.className = "opt";
-            b.innerHTML = '<span class="shape">' + SHAPES[oi % SHAPES.length] + '</span><span class="opt-txt"></span>';
+            b.innerHTML = '<span class="shape">' + (q.colorQ && o.color && COLOR_CIRCLES[o.color] ? COLOR_CIRCLES[o.color] : SHAPES[oi % SHAPES.length]) + '</span><span class="opt-txt"></span>';
             b.querySelector(".opt-txt").textContent = o.t;
             b.addEventListener("click", function () { onOption(b, o); });
             box.appendChild(b);
