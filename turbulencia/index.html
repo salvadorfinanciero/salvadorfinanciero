@@ -1,0 +1,2867 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Turbulencia de 5 minutos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet" />
+    <style>
+      /* Diseño del PDF de las tarjetas, tal cual: el FONDO de página es
+         el cielo azul marino profundo con nubes que enmarca todo, y
+         ENCIMA de ese fondo las tarjetas son blancas como protagonistas,
+         con membrete azul marino y franjas/accentos rojos. El azul
+         profundo es el marco; el blanco es el contenido. */
+      :root {
+        --bg1: #081f38; --bg2: #17497e;
+        --ink: #0e2a47; --ink-soft: #3d5a78;
+        --card: #ffffff; --card-line: #c9dcee;
+        --navy: #10365c; --navy-deep: #0a2543;
+        --amber: #f2a81d; --amber-ink: #7a4d00;
+        --red: #d92b2b; --red-dark: #b91f1f; --red-bg: #fdecec;
+        --green: #178a52; --green-bg: #e5f5ec;
+        --chip: #eaf2fa;
+        --shadow: 0 10px 30px rgba(16,54,92,.14);
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Barlow", system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, var(--bg1) 0%, var(--navy) 42%, var(--bg2) 100%);
+        background-attachment: fixed;
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font-family: inherit; }
+      button { min-height: 48px; cursor: pointer; }
+      /* La tarjeta blanca va casi de borde a borde SOBRE el cielo azul
+         marino: el fondo del PDF enmarca la tarjeta en todos los extremos */
+      .wrap { max-width: 600px; margin: 0 auto; padding: 18px 10px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .hidden { display: none !important; }
+
+      /* ---------- Start screen ---------- */
+      /* Portada como las tarjetas: tarjeta blanca con membrete azul marino
+         delgado y franja roja, flotando sobre el cielo azul del fondo. */
+      .hero {
+        background: #ffffff; color: var(--ink);
+        border: 1px solid var(--card-line); border-radius: 22px; padding: 0 22px 12px;
+        box-shadow: var(--shadow); position: relative; overflow: hidden;
+      }
+      .hero::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 56px;
+        background: linear-gradient(90deg, var(--navy) 0%, var(--navy-deep) 100%);
+        border-bottom: 6px solid var(--red);
+      }
+      .hero::after {
+        content: ""; position: absolute; right: -70px; bottom: -80px; width: 210px; height: 210px;
+        border: 26px solid rgba(16,54,92,.05); border-radius: 50%;
+      }
+      .hero .plane { width: 34px; height: 34px; color: var(--amber); margin-top: 8px; }
+      .hero h1 {
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; letter-spacing: 1.5px;
+        font-size: clamp(2.4rem, 10vw, 3.4rem); line-height: .98; margin: 14px 0 4px; text-transform: uppercase;
+        color: var(--navy);
+      }
+      .hero .tagline { font-size: 1.12rem; font-weight: 700; color: var(--red-dark); margin: 0 0 10px; }
+      .hero p { margin: 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.45; max-width: 42ch; }
+      .rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+      .rules span {
+        background: var(--chip); border: 1px solid var(--card-line); color: var(--ink);
+        padding: 7px 11px; border-radius: 999px; font-size: .86rem; font-weight: 600;
+      }
+      .hero .cloud, .hero .cloud::before, .hero .cloud::after { background: #d7e7f5; }
+      .hero .cloud.c1 { opacity: .55; } .hero .cloud.c2 { opacity: .65; }
+      .hero .cloud.c3 { opacity: .45; } .hero .cloud.c4 { opacity: .7; }
+      .card {
+        background: var(--card); border: 1px solid var(--card-line); border-radius: 18px;
+        padding: 18px; margin-top: 26px; box-shadow: var(--shadow);
+      }
+      .card h2 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; }
+      .open-icon svg { width: 27px; height: 27px; vertical-align: -6px; margin-right: 8px; color: var(--navy); }
+      .card .hint { margin: 0 0 12px; color: var(--ink-soft); font-size: .94rem; line-height: 1.4; }
+      label.field { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+      input[type="text"] {
+        width: 100%; min-height: 50px; border: 2px solid var(--card-line); border-radius: 12px;
+        padding: 10px 13px; font-size: 1.05rem; background: transparent; color: var(--ink);
+      }
+      input[type="text"]:focus { outline: none; border-color: var(--navy); }
+      .dest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .dest {
+        display: flex; align-items: center; gap: 10px; text-align: left;
+        background: var(--chip); border: 2px solid transparent; border-radius: 14px;
+        padding: 14px; font-size: 1.06rem; font-weight: 700; color: var(--ink); width: 100%;
+      }
+      .dest svg { width: 54px; height: 54px; flex: none; color: #fff; background: var(--navy); border-radius: 15px; padding: 12px; }
+      .dest small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .8rem; }
+      .dest.selected { border-color: var(--amber); background: var(--card); box-shadow: 0 0 0 3px rgba(242,168,29,.25); }
+      /* Con 7 centros, la última tarjeta ocupa la fila completa */
+      .dest-grid .dest:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .btn-main {
+        width: 100%; margin-top: 18px; border: none; border-radius: 16px;
+        background: var(--amber); color: #231600; font-size: 1.2rem; font-weight: 800;
+        padding: 15px; letter-spacing: .3px; box-shadow: 0 8px 20px rgba(242,168,29,.35);
+      }
+      .btn-main:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
+      .btn-ghost {
+        width: 100%; margin-top: 10px; border: 2px solid rgba(255,255,255,.45); border-radius: 16px;
+        background: rgba(255,255,255,.08); color: #fff; font-size: 1.02rem; font-weight: 700; padding: 12px;
+      }
+      .steps-line {
+        display: flex; justify-content: space-between; gap: 4px; margin-top: 24px;
+        font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .6px;
+        background: var(--card); border: 1px solid var(--card-line); border-radius: 16px;
+        padding: 12px 10px 10px; box-shadow: var(--shadow);
+      }
+      .steps-line span { font-size: .92rem; font-weight: 600; color: var(--ink-soft); text-align: center; flex: 1; }
+      .steps-line b { display: block; font-size: 1.25rem; color: var(--ink); }
+      .steps-line svg { display: block; width: 27px; height: 27px; margin: 0 auto 3px; color: var(--navy); }
+
+      /* Pantalla de instrucciones compacta: es una pantalla de una sola
+         altura y el botón Continuar debe quedar SIEMPRE visible y
+         alcanzable sin desplazar, por encima de la barra inferior del
+         teléfono. Por eso SOLO en esta pantalla el hero respira menos:
+         banda, avión, título y reglas más apretados que en el resto
+         de la app (el diseño y los textos no cambian). */
+      #screen-intro .hero { padding-bottom: 10px; }
+      #screen-intro .hero::before { height: 38px; }
+      #screen-intro .hero .plane { width: 26px; height: 26px; margin-top: 5px; }
+      #screen-intro .hero h1 { font-size: clamp(1.85rem, 8.6vw, 2.6rem); margin: 8px 0 2px; }
+      #screen-intro .hero .tagline { font-size: 1.02rem; margin-bottom: 6px; }
+      #screen-intro .hero p { font-size: .95rem; line-height: 1.38; }
+      #screen-intro .rules { margin-top: 10px; gap: 6px; }
+      #screen-intro .rules span { padding: 5px 9px; font-size: .8rem; }
+      #screen-intro .btn-main { margin-top: 12px; }
+
+      /* ---------- Modal de confirmación de destino + slide to start ---------- */
+      .dest-modal {
+        position: fixed; inset: 0; z-index: 80;
+        display: flex; align-items: center; justify-content: center;
+        padding: 28px 20px;
+        background: rgba(5, 22, 40, .58);
+        backdrop-filter: blur(12px) saturate(1.05);
+        -webkit-backdrop-filter: blur(12px) saturate(1.05);
+        animation: modalFade .28s ease both;
+      }
+      @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes modalPop { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .modal-wrap { position: relative; width: 100%; max-width: 430px; margin-top: 48px; animation: modalPop .34s cubic-bezier(.2,.9,.3,1.2) both; }
+      .modal-close {
+        position: absolute; top: -54px; right: 0; z-index: 2;
+        width: 46px; height: 46px; min-height: 46px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.85); background: rgba(10,37,67,.92); color: #fff;
+        font-size: 1.35rem; line-height: 1; font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 8px 22px rgba(0,0,0,.35); cursor: pointer;
+      }
+      .modal-close:active { transform: scale(.94); }
+      .modal-card {
+        background: var(--card); color: var(--ink);
+        border: 1px solid var(--card-line); border-radius: 26px;
+        padding: 28px 22px 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.38);
+        overflow: hidden; position: relative;
+      }
+      .modal-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--red), #e85454, var(--red)); }
+      .modal-icon {
+        width: 104px; height: 104px; margin: 4px auto 12px; border-radius: 28px;
+        background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 12px 26px rgba(16,54,92,.30);
+      }
+      .modal-icon svg { width: 62px; height: 62px; }
+      .modal-kicker { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-size: .92rem; color: var(--amber-ink); }
+      .modal-card h3 { font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; letter-spacing: 1.2px; text-transform: uppercase; font-size: 2.5rem; line-height: 1; margin: 4px 0 2px; }
+      .modal-sub { margin: 0; color: var(--ink-soft); font-weight: 600; font-size: 1rem; }
+      .modal-hint { margin: 12px auto 18px; color: var(--ink-soft); font-size: .95rem; line-height: 1.45; max-width: 34ch; }
+      .modal-hint b { color: var(--ink); }
+      /* Slide to answer / iniciar vuelo */
+      .slide-track {
+        position: relative; height: 74px; border-radius: 999px; overflow: hidden;
+        background: linear-gradient(180deg, var(--navy-deep), var(--navy));
+        box-shadow: inset 0 2px 10px rgba(0,0,0,.45), 0 8px 20px rgba(16,54,92,.22);
+        touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      .slide-track::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.22) 48%, transparent 62%);
+        transform: translateX(-120%); animation: slideShine 2.2s ease-in-out infinite;
+      }
+      @keyframes slideShine { 0% { transform: translateX(-120%); } 55%,100% { transform: translateX(120%); } }
+      .slide-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #d98d00, var(--amber)); opacity: .95; pointer-events: none; }
+      .slide-label {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
+        padding-left: 64px; color: #fff; font-weight: 800; font-size: 1.02rem; letter-spacing: .2px;
+        pointer-events: none; text-align: center; transition: opacity .15s;
+      }
+      .slide-chevrons { color: var(--amber); font-size: 1.35rem; letter-spacing: -2px; animation: chevMove 1.1s ease-in-out infinite; display: inline-block; }
+      @keyframes chevMove { 0%,100% { transform: translateX(0); opacity: .55; } 50% { transform: translateX(7px); opacity: 1; } }
+      .slide-thumb {
+        position: absolute; left: 6px; top: 6px; width: 62px; height: 62px; border-radius: 50%;
+        background: var(--amber); color: #231600; border: none;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+        cursor: grab; touch-action: none; z-index: 2; padding: 0; min-height: 62px;
+      }
+      .slide-thumb:active { cursor: grabbing; }
+      .slide-thumb:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .slide-thumb svg { width: 32px; height: 32px; pointer-events: none; }
+      .slide-thumb.idle { animation: thumbHint 1.8s ease-in-out infinite; }
+      @keyframes thumbHint { 0%,100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+      .slide-thumb.no-anim, .slide-thumb.dragging { animation: none !important; }
+      .slide-sub { margin: 10px 0 0; font-size: .84rem; color: var(--ink-soft); font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) {
+        .dest-modal, .modal-wrap { animation: none; }
+        .slide-track::after, .slide-chevrons, .slide-thumb.idle { animation: none; }
+      }
+
+      /* ---------- Play bar ---------- */
+      /* Encabezado fijo en blanco, como membrete de tarjeta: placa azul
+         para el ícono, timer azul marino y franja roja inferior */
+      .playbar {
+        position: sticky; top: 10px; z-index: 30;
+        background: #ffffff; color: var(--ink); border: 1px solid var(--card-line);
+        border-bottom: 5px solid var(--red); border-radius: 16px;
+        padding: 10px 14px; display: flex; align-items: center; gap: 12px;
+        box-shadow: var(--shadow);
+      }
+      .playbar .pb-icon { display: flex; flex: none; background: var(--navy); border-radius: 11px; padding: 6px; }
+      .playbar .pb-icon svg { width: 26px; height: 26px; color: #fff; }
+      .playbar .dest-name { font-weight: 700; font-size: .95rem; line-height: 1.15; }
+      .playbar .dest-name small { display: block; color: var(--ink-soft); font-weight: 500; font-size: .78rem; }
+      .timer {
+        margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+        font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 1px;
+        color: var(--navy);
+      }
+      /* El timer se queda azul marino casi todo el vuelo; solo cuando
+         falta 1:30 o menos se torna rojo y parpadea, cada vez más
+         rápido conforme se acerca a cero */
+      .timer.urgent { color: var(--red); animation: tblink 1s ease-in-out infinite; }
+      .timer.urgent2 { color: var(--red); animation: tblink .6s ease-in-out infinite; }
+      .timer.urgent3 { color: var(--red); animation: tblink .36s ease-in-out infinite; }
+      @keyframes tblink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+      /* Línea de progreso delgada bajo el timer, dentro del mismo encabezado fijo */
+      .playbar { flex-wrap: wrap; }
+      .progress-wrap { flex: 1 1 100%; margin-top: 8px; }
+      .progress-track {
+        position: relative; height: 6px; border-radius: 999px;
+        background: rgba(16,54,92,.14); overflow: visible;
+      }
+      .progress-fill {
+        height: 100%; width: 0%; border-radius: 999px;
+        background: linear-gradient(90deg, #d98d00, var(--amber));
+        transition: width .45s ease;
+      }
+      .progress-marks { position: absolute; inset: 0; pointer-events: none; }
+      .progress-marks i {
+        position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: #ffffff; border: 2px solid rgba(16,54,92,.4);
+      }
+      .progress-marks i.on { background: var(--amber); border-color: var(--navy); }
+      .progress-label {
+        display: flex; justify-content: space-between; gap: 8px;
+        margin-top: 5px; font-size: .74rem; font-weight: 700; letter-spacing: .4px;
+        color: var(--ink-soft); text-transform: uppercase;
+      }
+      .progress-label b { color: var(--navy); font-weight: 800; }
+      .flyer-strip { display: flex; gap: 6px; margin-top: 20px; }
+      .flyer-strip .slot {
+        flex: 1; border-radius: 10px; padding: 8px 4px; text-align: center;
+        background: var(--card); border: 2px dashed var(--card-line);
+        font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: .86rem;
+        text-transform: uppercase; letter-spacing: .5px; color: var(--ink-soft);
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+      }
+      .flyer-strip .slot svg { width: 21px; height: 21px; }
+      .flyer-strip .slot.done { border-style: solid; border-color: var(--green); background: var(--green-bg); color: var(--ink); }
+      .flyer-strip .slot.lost { border-style: solid; border-color: var(--red); background: var(--red-bg); color: var(--ink); text-decoration: line-through; }
+
+      /* ---------- Game ---------- */
+      .situation {
+        margin-top: 22px; background: var(--card); border: 1px solid var(--card-line);
+        border-left: 6px solid var(--red); border-radius: 14px; padding: 17px 16px; box-shadow: var(--shadow);
+        display: flex; gap: 14px;
+      }
+      .sit-icon { flex: none; width: 64px; height: 64px; border-radius: 16px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(16,54,92,.25); }
+      .sit-icon svg { width: 40px; height: 40px; }
+      .sit-body { flex: 1; min-width: 0; }
+      .situation .kicker { font-size: .8rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--red-dark); }
+      .situation h3 { margin: 3px 0 6px; font-size: 1.34rem; font-weight: 800; line-height: 1.2; }
+      .situation p { margin: 0; line-height: 1.5; font-size: 1rem; }
+      /* Todo el bloque de la pregunta va SOBRE una tarjeta blanca, como
+         los botones de respuesta: nada de texto importante directo
+         sobre el cielo azul oscuro */
+      .qcard {
+        margin-top: 22px; background: var(--card); border: 1px solid var(--card-line);
+        border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
+      }
+      .q-head { margin-top: 0; display: flex; align-items: baseline; gap: 10px; }
+      .q-step {
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; text-transform: uppercase;
+        background: var(--navy); color: #fff; border-radius: 10px; padding: 6px 13px 4px; font-size: 1.35rem; letter-spacing: 1.2px;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .q-step svg { width: 23px; height: 23px; flex: none; }
+      .q-err { margin-left: auto; font-weight: 700; font-size: .9rem; color: var(--ink-soft); }
+      .q-err b { color: var(--red); }
+      .q-prompt { font-size: 1.32rem; font-weight: 800; line-height: 1.3; margin: 12px 0 14px; }
+      .options { display: grid; gap: 10px; }
+      .opt {
+        text-align: left; width: 100%; border: 2px solid var(--card-line); background: var(--card);
+        color: var(--ink); border-radius: 16px; padding: 16px; font-size: 1.06rem; font-weight: 700;
+        line-height: 1.35; box-shadow: 0 3px 10px rgba(16,54,92,.07);
+        display: flex; align-items: center; gap: 13px; min-height: 72px;
+      }
+      .opt .shape { flex: none; display: flex; }
+      .opt .shape svg { width: 36px; height: 36px; }
+      .opt .opt-txt { flex: 1; }
+      /* Kahoot-style grid: 4 big thumb buttons, 2 columns */
+      .options.grid4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .options.grid4 .opt { flex-direction: column; justify-content: flex-start; text-align: center; min-height: 150px; padding: 18px 12px; gap: 11px; font-size: 1rem; }
+      .options.grid4 .opt .shape svg { width: 44px; height: 44px; }
+      .options.grid4 .opt .opt-txt { flex: none; }
+      .opt:active { transform: scale(.99); }
+      .opt.wrong { border-color: var(--red); background: var(--red-bg); animation: shake .45s, blinkred .45s 2; }
+      .opt.right { border-color: var(--green); background: var(--green-bg); animation: popgreen .5s; }
+      .opt:disabled { cursor: default; opacity: 1; }
+      @keyframes shake {
+        0%,100% { transform: translateX(0); } 15% { transform: translateX(-9px); }
+        30% { transform: translateX(8px); } 45% { transform: translateX(-7px); }
+        60% { transform: translateX(6px); } 75% { transform: translateX(-4px); }
+      }
+      @keyframes blinkred { 0%,100% { box-shadow: 0 0 0 0 rgba(217,43,43,0); } 50% { box-shadow: 0 0 0 5px rgba(217,43,43,.4); } }
+      @keyframes popgreen { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+      .feedback { min-height: 1.5em; margin-top: 12px; font-weight: 700; font-size: .98rem; }
+      .feedback.bad { color: var(--red); }
+      .feedback.good { color: var(--green); }
+
+      /* ---------- Severe overlay ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+        background: rgba(60,4,8,.93); color: #fff; padding: 24px; text-align: center;
+      }
+      .overlay .box { max-width: 420px; animation: turbshake .5s infinite; }
+      .overlay h2 {
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-size: clamp(2.8rem, 12vw, 4.2rem);
+        margin: 8px 0 6px; text-transform: uppercase; letter-spacing: 2px; line-height: 1;
+      }
+      .overlay p { margin: 0; font-size: 1.08rem; line-height: 1.5; color: #ffd9d9; }
+      .overlay .big-plane { width: 74px; height: 74px; color: #ff5f5f; animation: plunge 1.1s ease-in-out infinite alternate; }
+      @keyframes plunge { from { transform: rotate(-14deg) translateY(-4px); } to { transform: rotate(10deg) translateY(10px); } }
+      @keyframes turbshake {
+        0%,100% { transform: translate(0,0); } 20% { transform: translate(-3px,2px); }
+        40% { transform: translate(3px,-2px); } 60% { transform: translate(-2px,-3px); } 80% { transform: translate(2px,3px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .overlay .box, .overlay .big-plane, .timer.urgent, .timer.urgent2, .timer.urgent3 { animation: none; }
+        .opt.wrong { animation: blinkred .45s 2; }
+      }
+
+      /* ---------- Order / build exercises ---------- */
+      .order-line {
+        border: 2px dashed var(--card-line); border-radius: 14px; padding: 13px 15px;
+        min-height: 56px; font-size: 1.02rem; font-weight: 600; line-height: 1.45;
+        background: var(--chip); color: var(--ink); margin-bottom: 12px;
+      }
+      .order-line .ph { color: var(--ink-soft); font-weight: 500; }
+      .order-line.revealed { border-style: solid; border-color: var(--amber); }
+      .order-guide { font-size: .9rem; font-weight: 700; color: var(--ink-soft); margin: 0 0 10px; letter-spacing: .3px; }
+      .opt.chip { border-radius: 16px; text-align: left; min-height: 78px; padding: 16px; font-size: 1.06rem; }
+      .opt.chip .grip { flex: none; display: flex; color: var(--ink-soft); }
+      .opt.chip .grip svg { width: 22px; height: 22px; }
+      .opt.chip .chip-txt { flex: 1; }
+
+      /* ---------- Open questions ---------- */
+      .open-q { margin-bottom: 18px; }
+      .open-q p { font-weight: 700; font-size: 1.05rem; margin: 0 0 8px; line-height: 1.35; }
+
+      /* ---------- Final flyer ---------- */
+      .verdict {
+        text-align: center; margin-top: 28px;
+        background: #ffffff; border: 1px solid var(--card-line); border-radius: 18px;
+        padding: 20px 18px 16px; box-shadow: var(--shadow);
+      }
+      .verdict h2 { font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 2.6rem; text-transform: uppercase; margin: 0 0 4px; letter-spacing: 1.5px; line-height: 1; }
+      .verdict p { margin: 0 auto; color: var(--ink-soft); max-width: 44ch; line-height: 1.6; }
+      .flyer {
+        margin-top: 26px; background: #ffffff; color: #14273c; border-radius: 14px; overflow: hidden;
+        box-shadow: var(--shadow); border: 1px solid #bfcfe0;
+        background-image: radial-gradient(rgba(16,54,92,.055) 1px, transparent 1.4px); background-size: 15px 15px;
+      }
+      /* Composición de la referencia: la tarjeta blanca va casi de borde a borde,
+         el fondo del cielo apenas asoma en los extremos. No encoger. */
+      #screen-end .flyer { margin-left: -10px; margin-right: -10px; }
+      @media (max-width: 480px) {
+        #screen-end .flyer { margin-left: -11px; margin-right: -11px; border-radius: 12px; }
+      }
+      /* Membrete de safety card: banda azul marino GRANDE, avión
+         protagonista y título en condensada a gran tamaño */
+      .flyer-head { background: #10365c; color: #fff; padding: 20px 18px 18px; display: flex; gap: 16px; align-items: center; border-bottom: 8px solid #d92b2b; }
+      .flyer-head svg { width: 58px; height: 58px; color: #f2a81d; flex: none; }
+      .flyer-head .t1 { font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 2.05rem; text-transform: uppercase; letter-spacing: 1.6px; line-height: 1; }
+      .flyer-head .t2 { font-size: .92rem; color: #c8dcee; font-weight: 700; letter-spacing: .4px; margin-top: 5px; text-transform: uppercase; }
+      /* Datos del vuelo en banda cuadriculada de 3 celdas, como el
+         encabezado de datos de una tarjeta de seguridad */
+      .flyer-meta { display: grid; grid-template-columns: 1fr; margin: 14px 14px 0; border: 2px solid #10365c; border-radius: 10px; overflow: hidden; font-size: .95rem; line-height: 1.4; }
+      .flyer-meta .fm-row { padding: 8px 12px; background: #fff; }
+      .flyer-meta .fm-row + .fm-row { border-top: 1.5px dashed #b9cadd; }
+      .flyer-meta .fm-row:nth-child(odd) { background: #f2f7fc; }
+      .flyer-meta b { color: #10365c; font-family: "Barlow Condensed", sans-serif; font-size: 1.05rem; letter-spacing: 1px; text-transform: uppercase; margin-right: 6px; }
+      /* Panel de turbulencia: franja roja de alerta y título grande */
+      .flyer-sit { margin: 14px 14px 0; background: #eef3f9; border: 2px solid #b9cadd; border-top: 10px solid #d92b2b; border-radius: 10px; padding: 12px 14px 13px; font-size: .95rem; line-height: 1.5; }
+      .flyer-sit b { display: block; margin-bottom: 5px; color: #10365c; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 1.4rem; letter-spacing: 1.1px; text-transform: uppercase; line-height: 1.1; }
+      /* RETÍCULA de safety card: pasos 1–4 en 2 columnas y el 5 a lo
+         ancho. Cada panel es una columna flex: el sello vive en su
+         propia zona al pie del panel (separada por línea punteada),
+         NUNCA sobre el texto — imposible que se encime. */
+      .flyer-steps { padding: 14px 14px 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .fstep { display: flex; flex-direction: column; border: 2px solid #c3d2e2; border-radius: 12px; padding: 13px 13px 12px; background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(16,54,92,.07); min-width: 0; }
+      .fstep.wide { grid-column: 1 / -1; }
+      /* Número e ícono en su fila; el título va en su PROPIO renglón a
+         todo el ancho del panel (en columna angosta no cabe junto a
+         las dos cajas y se cortaba) */
+      .fstep-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .fstep-top h4 { flex: 1 1 100%; }
+      .fstep-icon { flex: none; width: 46px; height: 46px; border-radius: 11px; background: #eaf2fa; color: #10365c; display: flex; align-items: center; justify-content: center; }
+      .fstep-icon svg { width: 30px; height: 30px; }
+      .fstep .taches-line { font-size: .86rem; font-weight: 700; color: #5a7189; line-height: 1.35; }
+      .fstep .taches-line .x { color: #d92b2b; letter-spacing: 2px; }
+      /* Zona del sello: pie del panel con espacio reservado */
+      .fstep-foot { margin-top: auto; padding-top: 11px; }
+      .fstep-stampzone { margin-top: 9px; border-top: 2px dashed #d5dde6; padding-top: 11px; display: flex; justify-content: center; }
+      /* El panel 5 (a lo ancho) usa la MISMA estructura que los demás:
+         descripción, taches y sello centrado en su zona — igual que el PNG */
+      /* Sellos LIMPIOS, el diseño original: trazo uniforme, color plano,
+         sin textura de tinta, sin grano y sin bordes irregulares;
+         solo una rotación leve, distinta por sello (vía --rot) */
+      .stamp {
+        position: relative;
+        transform: rotate(var(--rot, -9deg));
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; text-transform: uppercase;
+        letter-spacing: 1.5px; text-align: center; line-height: 1.05; pointer-events: none;
+      }
+      .stamp.seal {
+        width: 88px; height: 88px; border-radius: 50%;
+        border: 3px solid currentColor;
+        box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 5.5px currentColor;
+        display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding: 9px;
+      }
+      .stamp.seal-ok { color: #146c3e; }
+      .stamp .sub { display: block; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-size: .68rem; letter-spacing: 1px; margin-top: 3px; line-height: 1.2; }
+      .stamp.rect {
+        border: 3px solid currentColor; border-radius: 10px;
+        padding: 8px 11px 6px; font-size: 1.08rem; max-width: 100%;
+      }
+      .stamp.seal-gold { color: #a87e00; }
+      .stamp.severe { color: #c01f1f; }
+      /* Incompleto: GRIS neutro, etiqueta simple y discreta, sin protagonismo */
+      .stamp.inc {
+        color: #71869a; border: 2px solid #9db0c2; border-radius: 7px;
+        font-family: "Barlow Condensed", sans-serif; font-weight: 600;
+        letter-spacing: 1.6px; font-size: .95rem; padding: 6px 10px 5px; max-width: 100%;
+      }
+      /* Número GRANDE de safety card: domina la esquina del panel */
+      .fstep .num {
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 2rem; line-height: 1;
+        background: #10365c; color: #fff; border-radius: 10px; min-width: 48px; height: 48px; padding-top: 3px;
+        display: flex; align-items: center; justify-content: center; flex: none;
+      }
+      .fstep h4 { margin: 0; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 1.55rem; text-transform: uppercase; letter-spacing: 1.2px; line-height: 1.02; }
+      .fstep h4 .verb { display: inline-block; font-size: 1.05rem; letter-spacing: 2px; color: #d92b2b; margin-left: 8px; }
+      .fstep p.fstep-desc { margin: 9px 0 0; font-size: .9rem; line-height: 1.45; color: #3c546e; }
+      .fstep .status { margin-left: auto; flex: 0 1 auto; max-width: 100%; font-size: .76rem; font-weight: 800; padding: 5px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; text-align: center; line-height: 1.3; }
+      .st-ok { background: #dff3e6; color: #146c3e; }
+      .st-err { background: #fdf3d7; color: #7a4d00; }
+      .st-lost { background: #fbdcdc; color: #9c1c1c; }
+      .st-none { background: #e6ebf1; color: #5a7189; }
+      .fstep.lost { opacity: .75; }
+      .fstep.lost h4 { text-decoration: line-through; }
+      /* Registro en 3 líneas: bloque PROPIO con membrete azul y filas
+         separadas — su título jamás toca la caja del paso 5 */
+      .flyer-reg { margin: 14px 14px 0; border: 2px solid #10365c; border-radius: 12px; overflow: hidden; background: #fff; }
+      .flyer-reg-head { background: #10365c; color: #fff; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-size: 1.5rem; letter-spacing: 1.6px; text-transform: uppercase; line-height: 1; padding: 11px 14px 9px; }
+      .flyer-reg-row { padding: 9px 14px; font-size: .95rem; line-height: 1.5; }
+      .flyer-reg-row + .flyer-reg-row { border-top: 1.5px dashed #b9cadd; }
+      .flyer-reg-row b { display: block; color: #10365c; font-family: "Barlow Condensed", sans-serif; font-size: 1.02rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1px; }
+      .flyer-foot {
+        margin-top: 16px; background: #10365c; color: #fff; text-align: center; padding: 16px 14px 15px;
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-size: 1.65rem; letter-spacing: 2.5px; text-transform: uppercase;
+        border-top: 4px dashed rgba(255,255,255,.55);
+      }
+      .flyer-foot small { display: block; font-family: "Barlow", sans-serif; font-size: .82rem; letter-spacing: 0; text-transform: none; color: #c8dcee; margin-top: 5px; line-height: 1.45; }
+      .summary { margin-top: 22px; display: flex; gap: 8px; }
+      .summary .cell { flex: 1; background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 12px 8px; text-align: center; }
+      .summary .cell b { display: block; font-size: 1.5rem; font-family: "Barlow Condensed", sans-serif; }
+      .summary .cell span { font-size: .8rem; color: var(--ink-soft); font-weight: 600; }
+      .fineprint { color: #bcd2e8; font-size: .86rem; text-align: center; margin-top: 22px; line-height: 1.45; }
+      /* Marca de agua: MUY chiquita y con transparencia muy tenue.
+         La firma está presente pero no compite con nada; los enlaces
+         siguen tocables. */
+      .flyer-watermark {
+        padding: 10px 14px 9px; text-align: center;
+        background: #f7fafc; border-top: 1px solid rgba(226,234,242,.7);
+      }
+      .flyer-watermark .wm-main {
+        display: block;
+        font-size: .74rem; font-weight: 700; letter-spacing: .2px; line-height: 1.3;
+        color: rgba(16,54,92,.40);
+      }
+      .flyer-watermark .wm-sub {
+        display: block; margin-top: 2px;
+        font-size: .64rem; font-weight: 600; letter-spacing: .2px; line-height: 1.35;
+        color: rgba(16,54,92,.30);
+      }
+      .flyer-watermark a {
+        color: inherit; font-weight: 700; text-decoration: underline;
+        text-decoration-color: rgba(16,54,92,.22); text-underline-offset: 2px;
+        pointer-events: auto; position: relative; z-index: 2;
+      }
+      /* Vista previa del PNG (guardado en iPhone con presión larga) */
+      .png-preview {
+        margin-top: 26px; background: var(--card); border: 1px solid var(--card-line);
+        border-radius: 16px; padding: 14px; box-shadow: var(--shadow); text-align: center;
+      }
+      .png-preview h3 { margin: 0 0 4px; font-size: 1.05rem; }
+      .png-preview p { margin: 0 0 12px; color: var(--ink-soft); font-size: .92rem; line-height: 1.45; }
+      .png-preview img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--card-line); }
+      /* Material de la sesión: las 3 tarjetas de la exposición */
+      .material { margin-top: 46px; }
+      .material > h3 {
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; color: #fff;
+        font-size: 1.7rem; letter-spacing: 1.2px; text-transform: uppercase; margin: 0 0 12px; text-align: center;
+      }
+      .material > p { margin: 0 auto 14px; color: #c3d6e8; text-align: center; font-size: .94rem; line-height: 1.45; max-width: 46ch; }
+      .mcard {
+        margin-top: 26px; background: #ffffff; color: #14273c; border-radius: 14px; overflow: hidden;
+        box-shadow: var(--shadow); border: 1px solid #bfcfe0; text-align: left;
+        background-image: radial-gradient(rgba(16,54,92,.055) 1px, transparent 1.4px); background-size: 15px 15px;
+      }
+      .mcard-head { background: #10365c; color: #fff; padding: 12px 16px; border-bottom: 6px solid #d92b2b; }
+      .mcard-head .mt1 { font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-size: 1.7rem; letter-spacing: 1.2px; text-transform: uppercase; line-height: 1.02; }
+      .mcard-head .mt2 { font-size: .82rem; color: #c8dcee; font-weight: 600; margin-top: 2px; }
+      .mcard-body { padding: 12px 16px 6px; font-size: .94rem; line-height: 1.5; }
+      .mcard-body ol, .mcard-body ul { margin: 0 0 8px; padding-left: 20px; }
+      .mcard-body li { margin-bottom: 7px; }
+      .mcard-body b { color: #10365c; }
+      .mcard-body .semaforo { list-style: none; padding-left: 0; }
+      .mcard-body .semaforo li { display: flex; gap: 8px; align-items: flex-start; }
+      .dot { flex: none; width: 15px; height: 15px; border-radius: 50%; margin-top: 4px; border: 1.5px solid rgba(0,0,0,.15); }
+      .dot.g { background: #178a52; } .dot.y { background: #f2a81d; } .dot.r { background: #d92b2b; }
+      .mcard .flyer-watermark { border-radius: 0; }
+      .material-help { margin: 10px auto 20px !important; font-weight: 700; color: #f2c14e !important; }
+      .mcard { position: relative; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; transition: transform .18s ease, box-shadow .18s ease; }
+      .mcard.pressing { transform: scale(.985); box-shadow: 0 0 0 4px rgba(242,168,29,.65), var(--shadow); }
+      /* Visual protagonista de cada tarjeta, como en la expo */
+      .mcard-visual { position: relative; overflow: hidden; background: linear-gradient(135deg, #eaf2fa, #d7e7f5); border-bottom: 1px solid #c9dcee; padding: 16px; display: flex; align-items: center; gap: 16px; }
+      .mcard-visual::after { content: ""; position: absolute; right: -34px; top: -44px; width: 130px; height: 130px; border: 18px solid rgba(16,54,92,.06); border-radius: 50%; pointer-events: none; }
+      .mv-badge { flex: none; width: 92px; height: 92px; border-radius: 22px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 22px rgba(16,54,92,.28); position: relative; z-index: 1; }
+      .mv-badge svg { width: 58px; height: 58px; }
+      .mv-badge.plane-badge { background: var(--red); }
+      .mv-badge.plane-badge svg { color: #fff; }
+      .mv-copy { flex: 1; min-width: 0; position: relative; z-index: 1; }
+      .mv-copy b { display: block; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 1.45rem; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); line-height: 1.05; }
+      .mv-copy span { display: block; color: var(--ink-soft); font-size: .88rem; font-weight: 600; line-height: 1.35; margin-top: 3px; }
+      .mv-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .mv-steps i { font-style: normal; background: #fff; border: 1.5px solid var(--card-line); color: var(--navy); font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; font-size: .82rem; padding: 4px 9px; border-radius: 999px; }
+      .mv-steps i b { color: var(--red); margin-right: 3px; }
+      .mv-people { display: flex; align-items: flex-end; gap: 7px; margin-top: 10px; }
+      .mv-people figure { margin: 0; text-align: center; }
+      .mv-people .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; border: 2.5px solid #fff; box-shadow: 0 3px 8px rgba(16,54,92,.25); }
+      .mv-people .avatar.alt { background: var(--red); } .mv-people .avatar.gold { background: #d98d00; }
+      .mv-people .avatar svg { width: 23px; height: 23px; }
+      .mv-people figcaption { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; color: var(--ink-soft); margin-top: 3px; max-width: 52px; line-height: 1.1; }
+      .mv-tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .mv-tools span { background: #fff; border: 1.5px solid var(--card-line); border-radius: 10px; padding: 6px 10px; font-weight: 800; font-size: .8rem; color: var(--navy); display: inline-flex; align-items: center; gap: 6px; }
+      .mv-tools svg { width: 19px; height: 19px; }
+      /* Semáforo LITERAL: carcasa vertical oscura, 3 luces y poste */
+      .semaforo-layout { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 10px; }
+      .semaforo-layout .semaforo { flex: 1; margin-top: 2px; }
+      .traffic-light { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; }
+      .tl-housing { width: 56px; background: linear-gradient(180deg, #2b3a4a, #101e2e 60%, #0a1622); border-radius: 14px; padding: 9px 0 11px; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: inset 0 2px 3px rgba(255,255,255,.25), inset 0 -3px 6px rgba(0,0,0,.6), 0 8px 16px rgba(10,25,43,.35); border: 1.5px solid #060d16; }
+      .tl-light { width: 34px; height: 34px; border-radius: 50%; position: relative; box-shadow: inset 0 -4px 7px rgba(0,0,0,.35), inset 0 3px 5px rgba(255,255,255,.45), 0 0 0 2.5px rgba(0,0,0,.55); }
+      .tl-light::before { content: ""; position: absolute; left: -8px; right: -8px; top: -6px; height: 12px; background: #0a1622; border-radius: 8px 8px 3px 3px; box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+      .tl-light::after { content: ""; position: absolute; left: 6px; top: 5px; width: 11px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.75); transform: rotate(-18deg); }
+      .tl-red { background: radial-gradient(circle at 35% 30%, #ff8a7a, #d92b2b 62%, #9c1414); box-shadow: inset 0 -4px 7px rgba(0,0,0,.35), inset 0 3px 5px rgba(255,255,255,.4), 0 0 0 2.5px rgba(0,0,0,.55), 0 0 14px rgba(217,43,43,.55); }
+      .tl-yellow { background: radial-gradient(circle at 35% 30%, #ffe08a, #f2a81d 62%, #b97a00); box-shadow: inset 0 -4px 7px rgba(0,0,0,.3), inset 0 3px 5px rgba(255,255,255,.4), 0 0 0 2.5px rgba(0,0,0,.55), 0 0 14px rgba(242,168,29,.5); }
+      .tl-green { background: radial-gradient(circle at 35% 30%, #7fe0a8, #178a52 62%, #0d5c34); box-shadow: inset 0 -4px 7px rgba(0,0,0,.35), inset 0 3px 5px rgba(255,255,255,.4), 0 0 0 2.5px rgba(0,0,0,.55), 0 0 14px rgba(23,138,82,.5); }
+      .tl-pole { width: 9px; height: 30px; background: linear-gradient(90deg, #3a4c61, #101e2e); border-radius: 0 0 4px 4px; }
+      .tl-base { width: 34px; height: 7px; background: #101e2e; border-radius: 4px; }
+      .traffic-light.small { width: 44px; } .traffic-light.small .tl-housing { width: 40px; border-radius: 10px; gap: 6px; padding: 7px 0 8px; } .traffic-light.small .tl-light { width: 24px; height: 24px; } .traffic-light.small .tl-pole { height: 16px; }
+      /* Tarjetas del material generadas desde MATERIAL_DATA: membrete
+         con kicker ámbar (igual que el PNG), semáforo plano vectorial
+         y renglones del cuerpo con el mismo orden del PNG */
+      .mcard-head .mt0 { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 1.6px; font-size: .78rem; color: var(--amber); text-transform: uppercase; margin-bottom: 3px; }
+      .mv-traffic { flex: none; position: relative; z-index: 1; }
+      .mv-traffic svg { width: 52px; height: auto; display: block; }
+      .mcard-body .mitem { margin-bottom: 10px; }
+      .mcard-body .mitem > b { display: block; color: #10365c; }
+      .mcard-body .mitem p { margin: 1px 0 0; }
+      .mcard-body .mitem.dotrow { display: flex; gap: 9px; align-items: flex-start; }
+      .mcard-body .mitem.dotrow p { margin: 0; }
+      .mcard-body .mclose { margin: 2px 0 10px; }
+      /* Cuerpo de las tarjetas del material en RETÍCULA de safety card,
+         igual que el flyer: paneles numerados con pictograma, títulos
+         GRANDES en condensada y el texto COMPLETO de siempre — el panel
+         crece lo que el texto pida, nada se recorta ni se encima */
+      .mpanels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 14px 16px; }
+      .mpanel { display: flex; flex-direction: column; border: 2px solid #c3d2e2; border-radius: 12px; padding: 12px 13px 13px; background: rgba(255,255,255,.88); box-shadow: 0 2px 8px rgba(16,54,92,.07); min-width: 0; }
+      .mpanel.wide { grid-column: 1 / -1; }
+      .mpanel-top { display: flex; align-items: center; gap: 9px; }
+      .mpanel .num { font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 1.65rem; line-height: 1; background: #10365c; color: #fff; border-radius: 9px; min-width: 42px; height: 42px; padding-top: 3px; display: flex; align-items: center; justify-content: center; flex: none; }
+      .mpanel-icon { flex: none; width: 42px; height: 42px; border-radius: 10px; background: #eaf2fa; color: #10365c; display: flex; align-items: center; justify-content: center; }
+      .mpanel-icon svg { width: 27px; height: 27px; }
+      .mpanel-icon .mv-traffic svg { width: 20px; height: auto; }
+      .mpanel h4 { margin: 10px 0 0; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1.1px; line-height: 1.02; color: #10365c; }
+      .mpanel h4 .verb { display: inline-block; font-size: 1rem; letter-spacing: 2px; color: #d92b2b; margin-left: 8px; }
+      .mpanel h4.word { font-size: 1.45rem; letter-spacing: .8px; margin-top: 0; }
+      .mpanel h4.word::after { content: ""; display: block; width: 46px; height: 4px; border-radius: 2px; background: #d92b2b; margin-top: 7px; }
+      .mpanel p { margin: 7px 0 0; font-size: .93rem; line-height: 1.48; color: #33506d; }
+      .mpanel-close { background: #eef3f9; border-color: #b9cadd; justify-content: center; }
+      .mpanel-close p { margin: 0; font-weight: 600; color: #10365c; font-size: .95rem; }
+      .mpanel-dots { margin-top: 11px; }
+      .mpanel-dots .mitem { margin-bottom: 9px; }
+      .mpanel-dots .mitem:last-child { margin-bottom: 2px; }
+      /* Los renglones del semáforo dentro del panel llevan la MISMA
+         mecánica flex que en el cuerpo clásico: punto redondo fijo
+         a la izquierda y el texto fluyendo a su derecha */
+      .mpanel-dots .mitem.dotrow { display: flex; gap: 9px; align-items: flex-start; }
+      .mpanel-dots .mitem.dotrow p { margin: 0; }
+      .mpanel-dots .mitem.dotrow p b { color: #10365c; }
+      /* Botón discreto del material EN LA CORTINILLA: hasta abajo de esa
+         vista, debajo del INICIAR, pequeño y muy transparente para que
+         se lea secundario y no compita ni con el título ni con INICIAR */
+      .intro-material-btn {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 3; min-height: 36px; padding: 7px 15px; border-radius: 999px;
+        background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.22);
+        color: rgba(255,255,255,.74); font-size: .82rem; font-weight: 600; letter-spacing: .3px;
+        white-space: nowrap; cursor: pointer; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      }
+      .intro-material-btn:active { transform: translateX(-50%) scale(.97); background: rgba(255,255,255,.15); }
+      /* Ventana APARTE del material: vista propia a pantalla completa,
+         por encima de la cortinilla (z 200), con su propio scroll */
+      .material-overlay {
+        position: fixed; inset: 0; z-index: 260; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain; touch-action: pan-y;
+        background: linear-gradient(180deg, var(--bg1) 0%, var(--navy) 42%, var(--bg2) 100%);
+        padding: 14px 10px calc(34px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .material-overlay-inner { max-width: 600px; margin: 0 auto; }
+      .material-overlay-top {
+        position: sticky; top: 8px; z-index: 5;
+        display: flex; align-items: center; gap: 12px;
+        background: #ffffff; border: 1px solid var(--card-line); border-bottom: 5px solid var(--red);
+        border-radius: 16px; padding: 10px 12px 10px 16px; box-shadow: var(--shadow);
+      }
+      .material-overlay-top h3 {
+        flex: 1; margin: 0; font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400;
+        font-size: 1.55rem; letter-spacing: 1.1px; text-transform: uppercase; color: var(--navy); line-height: 1;
+      }
+      .material-close-btn {
+        flex: none; min-height: 44px; border: none; border-radius: 12px;
+        background: var(--amber); color: #231600; font-size: .98rem; font-weight: 800; padding: 10px 16px;
+        box-shadow: 0 6px 16px rgba(242,168,29,.35); cursor: pointer;
+      }
+      .material-close-btn:active { transform: scale(.97); }
+      .material-overlay .material { margin-top: 28px; }
+      .material-overlay-bottom { margin-top: 26px; }
+      /* Vista previa a pantalla completa de la tarjeta del material:
+         por encima de la ventana del material y de la cortinilla */
+      .mat-modal { position: fixed; inset: 0; z-index: 320; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 64px 14px 30px; background: rgba(5,22,40,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+      .mat-modal-wrap { position: relative; width: 100%; max-width: 480px; }
+      .mat-modal-card { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.4); text-align: center; }
+      .mat-modal-card h3 { margin: 0 0 4px; font-size: 1.08rem; }
+      .mat-modal-card p { margin: 0 0 12px; color: var(--ink-soft); font-size: .92rem; line-height: 1.45; }
+      .mat-modal-card img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--card-line); -webkit-touch-callout: default; }
+
+      /* ---------- Clouds / flight ambience ---------- */
+      .clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+      .hero > *:not(.clouds) { position: relative; z-index: 1; }
+      .cloud {
+        position: absolute; background: #fff; border-radius: 999px; opacity: .16;
+        animation: drift linear infinite;
+      }
+      .cloud::before, .cloud::after {
+        content: ""; position: absolute; background: #fff; border-radius: 50%;
+      }
+      .cloud::before { width: 55%; height: 170%; left: 14%; top: -95%; }
+      .cloud::after { width: 38%; height: 120%; right: 13%; top: -60%; }
+      .cloud.c1 { width: 120px; height: 34px; top: 16%; animation-duration: 46s; }
+      .cloud.c2 { width: 84px; height: 24px; top: 46%; animation-duration: 34s; animation-delay: -14s; opacity: .22; }
+      .cloud.c3 { width: 150px; height: 40px; top: 72%; animation-duration: 58s; animation-delay: -30s; opacity: .12; }
+      .cloud.c4 { width: 64px; height: 18px; top: 30%; animation-duration: 27s; animation-delay: -8s; opacity: .26; }
+      @keyframes drift { from { transform: translateX(-45vw); } to { transform: translateX(115vw); } }
+      .hero .plane { animation: floaty 3.6s ease-in-out infinite; }
+      @keyframes floaty { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(-3deg); } }
+      .sky-clouds { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+      .sky-clouds .cloud { opacity: .38; background: #fff; }
+      .sky-clouds .cloud::before, .sky-clouds .cloud::after { background: #fff; }
+      .sky-clouds .s1 { width: 170px; height: 46px; top: 8%; animation-duration: 80s; }
+      .sky-clouds .s2 { width: 110px; height: 30px; top: 55%; animation-duration: 62s; animation-delay: -25s; }
+      .sky-clouds .s3 { width: 210px; height: 54px; top: 82%; animation-duration: 95s; animation-delay: -50s; }
+      .sky-clouds .s4 { width: 90px; height: 26px; top: 34%; animation-duration: 48s; animation-delay: -18s; }
+      .sky-clouds .s5 { width: 140px; height: 38px; top: 66%; animation-duration: 72s; animation-delay: -40s; }
+
+      /* ---------- Strikes (baseball style) ---------- */
+      .strikes { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+      .strikes .lbl { font-size: .8rem; font-weight: 700; color: var(--ink-soft); margin-right: 2px; }
+      .strikes i {
+        width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card-line);
+        display: flex; align-items: center; justify-content: center;
+        font-style: normal; font-weight: 800; font-size: .95rem; color: transparent; background: var(--card);
+      }
+      .strikes i.hit { border-color: var(--red); background: var(--red); color: #fff; animation: strikepop .4s; }
+      @keyframes strikepop { 0% { transform: scale(.4); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .cloud, .hero .plane { animation: none; }
+        .strikes i.hit { animation: none; }
+      }
+
+      /* ---------- Cortinilla de entrada: entre nubes ---------- */
+      /* Al abrir el enlace, la pantalla arranca DENTRO de las nubes
+         (cielo azul cubierto por completo). Las nubes se despejan
+         hacia los lados, el título emerge del cielo y entran las dos
+         líneas gancho en secuencia. La cortinilla NO se va sola: se
+         queda esperando con su shake ambiental hasta que alguien toca
+         el botón INICIAR, y solo ahí se abre con un fundido hacia la
+         página de inicio. Mientras espera, si el teléfono se mueve o
+         se sacude (sensores de movimiento/orientación), la turbulencia
+         del título y el vaivén de las nubes se intensifican y se
+         calman cuando el teléfono se queda quieto. */
+      .intro {
+        position: fixed; inset: 0; z-index: 200; overflow: hidden;
+        /* EXACTAMENTE el mismo cielo de la app: el degradado azul marino
+           profundo del fondo del juego, sin celeste ni tono de caricatura.
+           Las nubes se abren sobre ESTE cielo y el fundido final cae en
+           la página de inicio sin cambio de color: un solo ambiente. */
+        background: linear-gradient(180deg, var(--bg1) 0%, var(--navy) 42%, var(--bg2) 100%);
+        display: flex; align-items: center; justify-content: center;
+        -webkit-tap-highlight-color: transparent;
+        transition: opacity .6s ease;
+        /* La cortinilla no deja pasar NINGÚN gesto de scroll: ni el
+           desplazamiento ni el rebote elástico mueven la página de atrás */
+        touch-action: none; overscroll-behavior: none;
+      }
+      .intro.gone { opacity: 0; pointer-events: none; }
+      /* Bloqueo total de scroll mientras la cortinilla está visible
+         (clase que pone y quita el script de la intro): el body queda
+         FIJO en su sitio, sin scroll ni overscroll elástico, para que
+         nadie pueda bajar la página de atrás y luego aterrizar a media
+         pantalla al tocar INICIAR. Al desbloquear, el script lleva la
+         página arriba del todo (scroll 0) antes de revelar. */
+      html.intro-locked, body.intro-locked { overscroll-behavior: none; }
+      body.intro-locked {
+        position: fixed; left: 0; right: 0; top: 0; width: 100%;
+        overflow: hidden; touch-action: none;
+      }
+      .intro-clouds { position: absolute; inset: 0; }
+      .icloud {
+        /* Mismo estilo y tono de las nubes del fondo de la app
+           (.sky-clouds .cloud): blanco translúcido, sin sombra dura */
+        position: absolute; background: #ffffff; border-radius: 999px; opacity: .55;
+        box-shadow: 0 12px 34px rgba(8,31,56,.30);
+        animation: icloudPart 1.6s cubic-bezier(.55,.02,.25,1) .9s both;
+      }
+      .icloud::before, .icloud::after { content: ""; position: absolute; background: #ffffff; border-radius: 50%; }
+      .icloud::before { width: 52%; height: 185%; left: 15%; top: -100%; }
+      .icloud::after { width: 36%; height: 130%; right: 14%; top: -66%; }
+      @keyframes icloudPart {
+        from { transform: translate(0, 0) scale(1); }
+        to { transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.15); }
+      }
+      .intro-center { position: relative; z-index: 2; text-align: center; padding: 0 22px; }
+      .intro-plane {
+        width: 52px; height: 52px; color: var(--amber); margin: 0 auto;
+        filter: drop-shadow(0 4px 10px rgba(0,0,0,.35));
+        opacity: 0; animation: introRise .7s ease-out 1s both;
+      }
+      .intro-title {
+        font-family: "Bebas Neue", "Barlow Condensed", sans-serif; font-weight: 400;
+        text-transform: uppercase; letter-spacing: 3px; line-height: .96;
+        font-size: clamp(3rem, 14.5vw, 5.6rem); color: #ffffff; margin-top: 10px;
+        text-shadow: 0 3px 0 rgba(0,0,0,.22), 0 14px 34px rgba(0,0,0,.45);
+        opacity: 0;
+        /* Entra con introTitle y, ya en pantalla, tiembla SUAVE como un
+           letrero en turbulencia: pocos píxeles, ritmo irregular, sin
+           marear ni perder legibilidad (arranca tras la entrada) */
+        animation: introTitle .85s cubic-bezier(.2,.9,.3,1.18) 1.05s both,
+                   titleShake 1.7s ease-in-out 2.05s infinite;
+      }
+      @keyframes introTitle {
+        from { opacity: 0; transform: scale(.5); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes titleShake {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        16% { transform: translate(1.5px, -1px) rotate(.35deg); }
+        34% { transform: translate(-2px, 1px) rotate(-.45deg); }
+        52% { transform: translate(1px, 2px) rotate(.25deg); }
+        71% { transform: translate(-1.5px, -1.5px) rotate(-.35deg); }
+        87% { transform: translate(2px, .5px) rotate(.3deg); }
+      }
+      @keyframes introRise {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .intro-hook {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 1.6px; line-height: 1.15;
+        margin: 0; opacity: 0; animation: hookIn .55s ease-out both;
+      }
+      .intro-hook.h1 {
+        margin-top: 20px; font-size: clamp(1.45rem, 6.4vw, 2.1rem); color: #eaf2fa;
+        text-shadow: 0 2px 10px rgba(0,0,0,.4);
+        animation-delay: 2s;
+      }
+      .intro-hook.h2 {
+        margin-top: 6px; font-size: clamp(1.2rem, 5.4vw, 1.7rem); color: #ff9d8a;
+        text-shadow: 0 2px 10px rgba(0,0,0,.4);
+        animation-delay: 2.65s;
+      }
+      @keyframes hookIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      /* Envoltorio del título que recibe el shake REACTIVO a los
+         sensores (JS): el título conserva su shake ambiental CSS y
+         este envoltorio suma el temblor proporcional al movimiento */
+      .intro-shake { will-change: transform; }
+      /* Botón INICIAR: la única salida de la cortinilla. Estilo del
+         sistema (ámbar, como el botón principal del juego). Entra al
+         final de la secuencia y solo acepta toques cuando la intro
+         ya está en su estado de espera (.ready) */
+      .intro-start {
+        display: block; margin: 32px auto 0; min-width: min(300px, 78vw);
+        border: none; border-radius: 16px;
+        background: var(--amber); color: #231600;
+        font-family: "Barlow", system-ui, sans-serif;
+        font-size: 1.25rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase;
+        padding: 16px 34px; box-shadow: 0 10px 26px rgba(242,168,29,.40);
+        animation: hookIn .55s ease-out both;
+      }
+      .intro-start:active { transform: scale(.97); }
+      @media (prefers-reduced-motion: reduce) {
+        .icloud { animation-duration: .01s; animation-delay: .05s; }
+        .intro-plane { animation-duration: .01s; animation-delay: .1s; }
+        /* Sin shake y sin entrada larga para movimiento reducido */
+        .intro-title { animation: introTitle .01s ease-out .1s both; }
+        .intro-hook.h1 { animation-delay: .25s; }
+        .intro-hook.h2 { animation-delay: .45s; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ CORTINILLA DE ENTRADA ============ -->
+    <div class="intro" id="intro" aria-label="Turbulencia de 5 minutos. Intro de bienvenida.">
+      <div class="intro-clouds" id="intro-clouds" aria-hidden="true">
+        <div class="icloud" style="top:-5%; left:-8%; width:58vw; height:15vw; --dx:-62vw; --dy:-20vh;"></div>
+        <div class="icloud" style="top:-3%; left:36%; width:52vw; height:14vw; --dx:8vw; --dy:-32vh;"></div>
+        <div class="icloud" style="top:4%; left:68%; width:50vw; height:14vw; --dx:62vw; --dy:-14vh;"></div>
+        <div class="icloud" style="top:24%; left:-12%; width:54vw; height:15vw; --dx:-66vw; --dy:-2vh;"></div>
+        <div class="icloud" style="top:28%; left:60%; width:56vw; height:16vw; --dx:66vw; --dy:2vh;"></div>
+        <div class="icloud" style="top:34%; left:28%; width:46vw; height:13vw; --dx:-4vw; --dy:-40vh;"></div>
+        <div class="icloud" style="top:48%; left:-10%; width:52vw; height:15vw; --dx:-62vw; --dy:14vh;"></div>
+        <div class="icloud" style="top:52%; left:56%; width:54vw; height:15vw; --dx:62vw; --dy:16vh;"></div>
+        <div class="icloud" style="top:60%; left:26%; width:48vw; height:13vw; --dx:2vw; --dy:42vh;"></div>
+        <div class="icloud" style="top:72%; left:4%; width:50vw; height:14vw; --dx:-30vw; --dy:32vh;"></div>
+        <div class="icloud" style="top:76%; left:50%; width:56vw; height:15vw; --dx:38vw; --dy:30vh;"></div>
+        <div class="icloud" style="top:88%; left:22%; width:52vw; height:14vw; --dx:-6vw; --dy:34vh;"></div>
+      </div>
+      <div class="intro-center" id="intro-center">
+        <svg class="intro-plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z"/></svg>
+        <div class="intro-shake" id="intro-shake">
+          <div class="intro-title">Turbulencia<br />de 5 minutos</div>
+        </div>
+        <p class="intro-hook h1">¿Sabrás aterrizar bien?</p>
+        <p class="intro-hook h2">¿O tendrás ligeras turbulencias?</p>
+        <!-- El botón INICIAR no está en el HTML: lo crea el script de la
+             intro en el momento en que la secuencia termina y la
+             cortinilla queda esperando. Aparece ya visible y operable. -->
+      </div>
+      <!-- Acceso directo y discreto al material, hasta abajo de la
+           cortinilla y debajo del INICIAR: NO inicia el juego ni el
+           reloj; abre el material en su ventana aparte -->
+      <button type="button" class="intro-material-btn" id="intro-material-btn">Material de la sesión</button>
+    </div>
+    <script>
+      (function () {
+        var intro = document.getElementById("intro");
+        if (!intro) return;
+        var shakeEl = document.getElementById("intro-shake");
+        var cloudsEl = document.getElementById("intro-clouds");
+        var done = false;
+        /* --- Bloqueo TOTAL de scroll mientras la cortinilla vive ---
+           El overflow:hidden solo no bastaba (en iOS la página de atrás
+           se seguía desplazando y con rebote elástico): se fija el body
+           con la clase .intro-locked Y se cancelan touchmove y wheel a
+           nivel documento. Así, aunque alguien intente bajar, la página
+           no se mueve un píxel; y al desbloquear, el scroll queda en 0
+           garantizado: todos aterrizan arriba del todo. */
+        function blockScroll(e) {
+          /* La ventana aparte del material (y su vista previa PNG) sí
+             puede desplazarse: es una vista propia sobre la cortinilla */
+          if (e.target && e.target.closest && e.target.closest("#material-overlay, #mat-modal")) return;
+          if (e.cancelable) e.preventDefault();
+        }
+        function blockKeys(e) {
+          /* Si el foco está en un botón (el INICIAR), sus teclas son suyas */
+          if (e.target && (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT")) return;
+          var k = e.key;
+          if (k === " " || k === "ArrowUp" || k === "ArrowDown" || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End") {
+            if (e.cancelable) e.preventDefault();
+          }
+        }
+        function lockScroll() {
+          document.documentElement.classList.add("intro-locked");
+          document.body.classList.add("intro-locked");
+          document.addEventListener("touchmove", blockScroll, { passive: false });
+          document.addEventListener("wheel", blockScroll, { passive: false });
+          document.addEventListener("keydown", blockKeys, false);
+        }
+        function unlockScroll() {
+          document.removeEventListener("touchmove", blockScroll);
+          document.removeEventListener("wheel", blockScroll);
+          document.removeEventListener("keydown", blockKeys);
+          document.documentElement.classList.remove("intro-locked");
+          document.body.classList.remove("intro-locked");
+          /* Garantía de arranque: la página revelada empieza ARRIBA
+             DEL TODO, nunca a media pantalla en las instrucciones */
+          window.scrollTo(0, 0);
+        }
+        lockScroll();
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* La cortinilla ya NO se va sola: cuando la secuencia de
+           entrada termina, queda en estado de espera (.ready) y AHÍ
+           se crea el botón INICIAR — aparece ya visible y operable,
+           y es la única salida. */
+        setTimeout(function () {
+          intro.classList.add("ready");
+          var center = document.getElementById("intro-center");
+          if (center && !done) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "intro-start";
+            b.id = "intro-start";
+            b.textContent = "Iniciar";
+            b.addEventListener("click", onStart);
+            center.appendChild(b);
+          }
+        }, reduced ? 700 : 3400);
+
+        /* --- Turbulencia que responde al teléfono (PUNTO MEDIO-ALTO) ---
+           Mientras la cortinilla espera, el título conserva su shake
+           ambiental (CSS), que NO se toca. Encima, si el dispositivo
+           reporta movimiento u orientación, la turbulencia reactiva
+           se suma al envoltorio con INTENSIDAD cercana a la original:
+           se siente el nerviosismo, el miedo rico de la turbulencia.
+           Lo que se conserva de la versión amansada es la SUAVIDAD:
+           la señal pasa por filtro paso bajo y la intensidad sube y
+           baja de forma gradual, sin brincos — fuerte, pero nunca el
+           extremo descontrolado del primer intento.
+           Sin sensores no pasa nada: no hay errores ni avisos. */
+        var energy = 0, smooth = 0, rafId = null, lastT = 0;
+        /* bump() sigue sin asignar de golpe (eso era el descontrol),
+           pero mezcla con más peso al valor nuevo y permite subir
+           más por evento que en la versión amansada: responde con
+           ganas, solo que sin saltos instantáneos. */
+        function bump(v) {
+          if (!(v > 0.06)) return; /* zona muerta chica: solo el ruido mínimo se ignora */
+          v = Math.min(1, v);
+          var mixed = energy * 0.72 + v * 0.28;
+          var capped = Math.min(mixed, energy + 0.10);
+          energy = Math.max(energy, capped);
+          if (energy > 1) energy = 1;
+        }
+        function onMotion(e) {
+          var a = e.acceleration;
+          if (a && a.x !== null && a.x !== undefined) {
+            /* Sensibilidad a medio camino de vuelta a la original
+               (/14 al inicio, /30 amansada, ahora /19) */
+            bump(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) / 19);
+          } else {
+            var g = e.accelerationIncludingGravity;
+            if (g && g.x !== null && g.x !== undefined) {
+              bump(Math.abs(Math.sqrt(g.x * g.x + g.y * g.y + g.z * g.z) - 9.81) / 14);
+            }
+          }
+          var rr = e.rotationRate;
+          if (rr) bump((Math.abs(rr.alpha || 0) + Math.abs(rr.beta || 0) + Math.abs(rr.gamma || 0)) / 360);
+        }
+        var lastB = null, lastG = null, filtB = 0, filtG = 0;
+        function onOrient(e) {
+          if (e.beta === null || e.beta === undefined) return;
+          if (lastB !== null) {
+            /* Delta amortiguado, pero menos que en la versión
+               amansada: filtra el brinco, no el nervio */
+            var dB = Math.abs(e.beta - lastB), dG = Math.abs((e.gamma || 0) - (lastG || 0));
+            filtB = filtB * 0.62 + dB * 0.38;
+            filtG = filtG * 0.62 + dG * 0.38;
+            bump((filtB + filtG) / 38);
+          }
+          lastB = e.beta; lastG = e.gamma;
+        }
+        function loop(ts) {
+          if (done) return;
+          var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0.016;
+          lastT = ts;
+          /* La intensidad VISIBLE (smooth) sigue persiguiendo a la
+             energía con inercia — cambios graduales, sin brincos —
+             pero con respuesta más viva que la versión amansada */
+          energy = Math.max(0, energy - dt * 0.42);
+          var k = 1 - Math.exp(-dt * 3.4);
+          smooth += (energy - smooth) * k;
+          if (smooth < 0.003 && energy === 0) smooth = 0;
+          if (shakeEl) {
+            if (smooth > 0.02) {
+              /* Intensidad medio-alta: tope de ~8.5px (original 11,
+                 amansada 4.5), rotación 1.2° (original 1.7, amansada
+                 0.55) y frecuencias nerviosas pero no vibratorias:
+                 11–19 rad/s (original 27–53, amansada 3.8–7.1) */
+              var t = ts / 1000, amp = smooth * 8.5;
+              var x = Math.sin(t * 13) * amp * 0.6 + Math.sin(t * 19 + 1.3) * amp * 0.4;
+              var y = Math.cos(t * 15) * amp * 0.5 + Math.sin(t * 17 + 0.7) * amp * 0.45;
+              var r = Math.sin(t * 11) * smooth * 1.2;
+              shakeEl.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + r.toFixed(2) + "deg)";
+              if (cloudsEl) cloudsEl.style.transform = "translate(" + (x * 0.4).toFixed(1) + "px," + (y * 0.35).toFixed(1) + "px)";
+            } else {
+              shakeEl.style.transform = "";
+              if (cloudsEl) cloudsEl.style.transform = "";
+            }
+          }
+          rafId = requestAnimationFrame(loop);
+        }
+        if (!reduced) {
+          window.addEventListener("devicemotion", onMotion, { passive: true });
+          window.addEventListener("deviceorientation", onOrient, { passive: true });
+          rafId = requestAnimationFrame(loop);
+        }
+        function stopSensors() {
+          window.removeEventListener("devicemotion", onMotion);
+          window.removeEventListener("deviceorientation", onOrient);
+          if (rafId) cancelAnimationFrame(rafId);
+        }
+
+        function dismiss() {
+          if (done) return;
+          done = true;
+          stopSensors();
+          intro.classList.add("gone");
+          unlockScroll();
+          setTimeout(function () {
+            if (intro.parentNode) intro.parentNode.removeChild(intro);
+            window.scrollTo(0, 0);
+          }, 700);
+        }
+
+        function onStart() {
+          /* iOS: el permiso de movimiento solo se puede pedir con
+             un gesto del usuario — este toque es ese gesto. Se pide
+             aquí y la entrada NO espera ni se bloquea: se entra
+             igual se conceda, se niegue o la API no exista. */
+          var reqs = [];
+          try {
+            if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") {
+              reqs.push(DeviceMotionEvent.requestPermission());
+            }
+            if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
+              reqs.push(DeviceOrientationEvent.requestPermission());
+            }
+          } catch (err) { /* sin sensores: no pasa nada */ }
+          if (reqs.length && window.Promise) {
+            Promise.all(reqs).then(dismiss, dismiss);
+            setTimeout(dismiss, 600); /* por si la promesa nunca se resuelve */
+          } else {
+            dismiss();
+          }
+        }
+      })();
+    </script>
+    <div class="sky-clouds" aria-hidden="true">
+      <div class="cloud s1"></div><div class="cloud s2"></div><div class="cloud s3"></div><div class="cloud s4"></div><div class="cloud s5"></div>
+    </div>
+    <div class="wrap">
+
+      <!-- ============ INSTRUCCIONES ============ -->
+      <section id="screen-intro">
+        <div class="hero">
+          <div class="clouds" aria-hidden="true">
+            <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+          </div>
+          <svg class="plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z"/></svg>
+          <h1>Turbulencia<br />de 5 minutos</h1>
+          <p class="tagline">De pasajeros a tripulación.</p>
+          <p>Te toca una situación real de tu centro. Respóndela paso a paso y tu tarjeta se va armando. Cuando el reloj llegue a cero, se cierra el vuelo: te quedas con lo que construiste.</p>
+          <div class="rules">
+            <span>⏱ 5:00 en pantalla, sin pausa</span>
+            <span>Sin equipos: es individual</span>
+            <span>Tu situación es aleatoria</span>
+            <span>🧩 Ordenas bloques, armas tu frase y registras en 3 líneas</span>
+            <span>Un error por pregunta: al segundo toque malo, se cierra</span>
+            <span>✗ 3 taches en una sección = turbulencia severa y la sección se pierde</span>
+            <span>Al final: tu tarjeta sellada, lista para guardar</span>
+          </div>
+        </div>
+        <button class="btn-main" id="btn-continue" type="button">Continuar →</button>
+      </section>
+
+      <!-- ============ NOMBRE Y DESTINO ============ -->
+      <section id="screen-start" class="hidden">
+        <div class="card">
+          <label class="field" for="input-name">Tu nombre (va impreso en tu tarjeta)</label>
+          <input type="text" id="input-name" placeholder="Ej. Ana Paula R." maxlength="40" autocomplete="name" />
+        </div>
+
+        <div class="card">
+          <h2>¿A qué centro vas?</h2>
+          <p class="hint">Elige el tuyo. A cada quien le toca una situación distinta, aunque vayan al mismo centro: nadie se copia.</p>
+          <div class="dest-grid" id="dest-grid"></div>
+        </div>
+
+        <div class="steps-line" aria-hidden="true">
+          <span><b>1</b>Paro</span><span><b>2</b>Miro</span><span><b>3</b>Decido</span><span><b>4</b>Reparto</span><span><b>5</b>Anoto</span>
+        </div>
+
+        <button class="btn-main hidden" id="btn-start" disabled aria-hidden="true" tabindex="-1">✈ Iniciar — empieza el reloj</button>
+        <p class="fineprint">Toca tu centro: se abrirá tu ventana de despegue para confirmar y deslizar para iniciar. No hay que memorizar los pasos: es el orden en que pasan las cosas.</p>
+      </section>
+
+      <!-- ============ PLAY BAR ============ -->
+      <div id="playbar" class="playbar hidden">
+        <span class="pb-icon" id="pb-icon"></span>
+        <div class="dest-name"><span id="pb-dest">—</span><small id="pb-name">Tripulante</small></div>
+        <div class="timer" id="timer">5:00</div>
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-marks" id="progress-marks"><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i><i style="left:100%"></i></div>
+          </div>
+          <div class="progress-label"><span id="progress-step">Pausa</span></div>
+        </div>
+      </div>
+      <div id="flyer-strip" class="flyer-strip hidden"></div>
+
+      <!-- ============ GAME ============ -->
+      <section id="screen-game" class="hidden">
+        <div class="situation">
+          <div class="sit-icon" id="sit-icon"></div>
+          <div class="sit-body">
+            <div class="kicker">⚠ Turbulencia reportada</div>
+            <h3 id="sit-title"></h3>
+            <p id="sit-text"></p>
+          </div>
+        </div>
+        <div class="qcard">
+          <div class="q-head">
+            <span class="q-step" id="q-step"></span>
+            <span class="strikes" id="q-strikes" title="Taches de esta sección">
+              <span class="lbl">Taches</span><i>✗</i><i>✗</i><i>✗</i>
+            </span>
+          </div>
+          <p class="q-prompt" id="q-prompt"></p>
+          <p class="order-guide hidden" id="order-guide"></p>
+          <div class="order-line hidden" id="order-line"></div>
+          <div class="options" id="options"></div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ OPEN QUESTIONS ============ -->
+      <section id="screen-open" class="hidden">
+        <div class="card">
+          <h2><span class="open-icon" id="open-icon"></span>Paso 5 · Registra — cierra en 3 líneas</h2>
+          <p class="hint">Es el registro de TU turbulencia. Pocas palabras por línea: nadie escribe párrafos en una emergencia. El reloj sigue corriendo y las 3 líneas quedan en tu tarjeta.</p>
+          <div class="open-q">
+            <p>1. ¿Qué pasó?</p>
+            <input type="text" id="reg-paso" placeholder="Ej. Un niño se quedó fuera de la dinámica" maxlength="90" />
+          </div>
+          <div class="open-q">
+            <p>2. ¿Qué hicimos?</p>
+            <input type="text" id="reg-hicimos" placeholder="Ej. Lo integramos con un rol pensado para él y hablamos con el grupo" maxlength="90" />
+          </div>
+          <div class="open-q">
+            <p>3. ¿Qué queda pendiente?</p>
+            <input type="text" id="reg-pendiente" placeholder="Ej. Avisar a la maestra y darle seguimiento la próxima sesión" maxlength="90" />
+          </div>
+          <button class="btn-main" id="btn-finish">Ver mi tarjeta de emergencia</button>
+        </div>
+      </section>
+
+      <!-- ============ END ============ -->
+      <section id="screen-end" class="hidden">
+        <div class="verdict">
+          <h2 id="verdict-title">Fin del vuelo</h2>
+          <p id="verdict-text"></p>
+        </div>
+        <div class="summary">
+          <div class="cell"><b id="sum-done">0/5</b><span>✅ secciones armadas</span></div>
+          <div class="cell"><b id="sum-errors">0</b><span>❌ taches en total</span></div>
+          <div class="cell"><b id="sum-lost">0</b><span>⚠️ secciones perdidas</span></div>
+        </div>
+        <div class="flyer" id="flyer"></div>
+        <button class="btn-main" id="btn-download">⬇ Generar mi tarjeta (imagen PNG)</button>
+        <div class="png-preview hidden" id="png-preview">
+          <h3>Tu tarjeta, lista para guardar</h3>
+          <p>En iPhone: <b>mantén presionada la imagen</b> y elige «Guardar en Fotos» o «Agregar a Fotos». En otros teléfonos, la descarga empieza sola; si no, usa la presión larga sobre la imagen.</p>
+          <img id="png-preview-img" alt="Mi tarjeta de emergencia del responsable, completa, con sellos, taches y registro" />
+        </div>
+        <button type="button" class="btn-ghost" id="btn-material-end">Material de la sesión</button>
+        <button class="btn-ghost" id="btn-restart">Volver a empezar</button>
+        <p class="fineprint">Guarda tu tarjeta en el teléfono: ahí la tendrás el día que pase de verdad. Muéstrasela a tu equipo — seguro les tocó otra turbulencia.</p>
+      </section>
+    </div>
+
+    <!-- ============ VISTA PREVIA TARJETA DEL MATERIAL ============ -->
+    <div id="mat-modal" class="mat-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mat-modal-title">
+      <div class="mat-modal-wrap">
+        <button type="button" class="modal-close" id="mat-modal-close" aria-label="Cerrar vista previa de la tarjeta">✕</button>
+        <div class="mat-modal-card">
+          <h3 id="mat-modal-title">Tu tarjeta, lista para guardar</h3>
+          <p>En iPhone: <b>mantén presionada la imagen</b> y elige «Guardar en Fotos» o «Agregar a Fotos». En otros teléfonos, la descarga empieza sola; si no, usa la presión larga sobre la imagen.</p>
+          <img id="mat-modal-img" alt="Tarjeta del material de la sesión, completa, lista para guardar como imagen" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MATERIAL DE LA SESIÓN · VENTANA APARTE ============ -->
+    <div id="material-overlay" class="material-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="material-overlay-title">
+      <div class="material-overlay-inner">
+        <div class="material-overlay-top">
+          <h3 id="material-overlay-title">Material de la sesión</h3>
+          <button type="button" class="material-close-btn" id="material-overlay-close">✕ Cerrar</button>
+        </div>
+        <div class="material">
+          <p>Las 3 tarjetas de la exposición, con el mismo diseño de tu tarjeta. Tenlas a la mano mientras contestas: son tu kit completo de tripulación.</p>
+          <p class="material-help">Mantén presionada una tarjeta para guardarla como imagen</p>
+          <div id="material-cards-standalone"></div>
+        </div>
+        <button type="button" class="btn-ghost material-overlay-bottom" id="material-overlay-close-bottom">← Volver</button>
+      </div>
+    </div>
+
+    <!-- ============ MODAL CONFIRMACIÓN DESTINO ============ -->
+    <div id="dest-modal" class="dest-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-dest-name">
+      <div class="modal-wrap">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar y cambiar de centro">✕</button>
+        <div class="modal-card">
+          <div class="modal-icon" id="modal-icon"></div>
+          <div class="modal-kicker">✈ Destino seleccionado</div>
+          <h3 id="modal-dest-name">—</h3>
+          <p class="modal-sub" id="modal-dest-sub">—</p>
+          <p class="modal-hint">¿Es tu centro? <b>Desliza el avión hasta el final</b> para despegar. Si te equivocaste, cierra con la <b>✕</b> de arriba y elige otro.</p>
+          <div class="slide-track" id="slide-track">
+            <div class="slide-fill" id="slide-fill"></div>
+            <div class="slide-label" id="slide-label"><span>Desliza para iniciar vuelo</span><span class="slide-chevrons" aria-hidden="true">›››</span></div>
+            <button type="button" class="slide-thumb idle" id="slide-thumb" role="slider" aria-label="Desliza para iniciar vuelo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Desliza para iniciar vuelo">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z"/></svg>
+            </button>
+          </div>
+          <p class="slide-sub">⏱ El reloj de 5:00 empieza solo al completar el deslizamiento</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SEVERE OVERLAY ============ -->
+    <div id="overlay-severe" class="overlay hidden" role="alertdialog" aria-label="Turbulencia severa">
+      <div class="box">
+        <svg class="big-plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z"/></svg>
+        <h2>¡Turbulencia severa!</h2>
+        <p id="severe-text">Tres taches en esta sección. Se perdió: en una emergencia real no hay botón de reintentar. Seguimos con la siguiente.</p>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      function shuffle(a) {
+        var arr = a.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function vibrate(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+      var PLANE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z"/></svg>';
+      /* La misma silueta del avión como Path2D para el canvas: en los PNG
+         los íconos se dibujan como vectores, NUNCA como caracteres emoji */
+      var PLANE_PATH = "M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 18.3v-5.4l8.5 2.6z";
+      var IC = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+
+      /* Íconos de los 5 pasos: trazo simple, mismo lenguaje que los de destino.
+         STEP_PATHS se reutiliza en el canvas del PNG (Path2D). */
+      var STEP_PATHS = [
+        "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 9.5v5M14 9.5v5",
+        "M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+        "M9 3h6a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 15 21H9a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 9 3zM12 8.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM12 13.3a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM12 18.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z",
+        "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 20.5v-1.8A4.7 4.7 0 0 1 8.2 14h1.6a4.7 4.7 0 0 1 4.7 4.7v1.8M16.2 4.9a3.5 3.5 0 0 1 0 6.1M18 14.4a4.7 4.7 0 0 1 2.5 4.3v1.8",
+        "M7 3.5h10A1.5 1.5 0 0 1 18.5 5v14A1.5 1.5 0 0 1 17 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM9.8 2h4.4a.8.8 0 0 1 .8.8V5a.8.8 0 0 1-.8.8H9.8A.8.8 0 0 1 9 5V2.8a.8.8 0 0 1 .8-.8zM9 11h6M9 15h4"
+      ];
+      var STEP_ICONS = STEP_PATHS.map(function (d) { return IC(d); });
+      /* Paso Decide = semáforo LITERAL y a color, intencional: es el único
+         de los cinco pasos que en la vida real ES un objeto de colores.
+         Los demás quedan como íconos de línea azul marino. La carcasa va
+         un poco más ancha y las luces más grandes que un semáforo
+         "realista" para que su peso y tamaño óptico igualen a los íconos
+         de línea (que ocupan casi todo el cuadro de 24) y la tira se lea
+         como un solo sistema, no como un error. */
+      var TRAFFIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.4" y="1.2" width="13.2" height="21.6" rx="3.4" fill="#14273c" stroke="#060d16" stroke-width="0.7"/><circle cx="12" cy="6" r="3" fill="#d92b2b"/><circle cx="12" cy="12" r="3" fill="#f2a81d"/><circle cx="12" cy="18" r="3" fill="#178a52"/><circle cx="10.9" cy="5.1" r="1" fill="rgba(255,255,255,.8)"/><circle cx="10.9" cy="11.1" r="1" fill="rgba(255,255,255,.8)"/><circle cx="10.9" cy="17.1" r="1" fill="rgba(255,255,255,.8)"/></svg>';
+      STEP_ICONS[2] = TRAFFIC_ICON;
+      /* Formas tipo Kahoot por posición (la posición se baraja: no delatan la respuesta) */
+      var SHAPES = [
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L22 20 L2 20 Z" fill="#d92b2b"/></svg>',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L22 12 L12 22 L2 12 Z" fill="#2f6db3"/></svg>',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2a81d"/></svg>',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="#178a52"/></svg>'
+      ];
+      var GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
+
+      var DESTINATIONS = [
+        { id: "primaria", name: "Primaria", sub: "Niños · burlas, aburrimiento e inclusión", icon: IC("M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20M7.5 8h4M7.5 12h4M7.5 16h4") },
+        { id: "parroquia", name: "Parroquia y capilla", sub: "Niños y adolescentes · cambios, preguntas y retrasos", icon: IC("M12 2v4M9.5 4h5M5 21v-8.5L12 6l7 6.5V21M3.5 21h17M10 21v-4.2a2 2 0 0 1 4 0V21") },
+        { id: "adulto", name: "Adulto mayor", sub: "Clubes, casa de día y albergue · salud, ánimo y convivencia", icon: IC("M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 3.4c0 5.4-7.5 10-7.5 10z") },
+        { id: "biblioteca", name: "Biblioteca", sub: "Niños y adolescentes · libros, retos y visitas nuevas", icon: IC("M12 6c-1.8-1.6-4-2-7-2v14c3 .2 5.2.8 7 2 1.8-1.2 4-1.8 7-2V4c-3 .2-5.2.8-7 2zM12 6v14") },
+        { id: "ceiba", name: "CEIBA y CEIBACH", sub: "Adultos que estudian · aquí eres guía, no jefe", icon: IC("M2.5 9.5L12 4.5l9.5 5L12 14.5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M21.5 9.5V15") },
+        { id: "mujer", name: "Dirección de la Mujer", sub: "Mujeres y niños · talleres y sesiones", icon: IC("M10 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 20.5c.8-3.8 3.4-5.8 6.5-5.8 1.2 0 2.3.3 3.3.8M17.5 13.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM15.8 15.3c2.3.3 4 1.9 4.6 4.2") },
+        { id: "salle", name: "Talleres en La Salle", sub: "En la universidad · talleres sabatinos y del centro", icon: IC("M3 9.5L12 4l9 5.5M4.5 9.5v8M9 9.5v8M15 9.5v8M19.5 9.5v8M3 20.5h18M3 17.5h18") }
+      ];
+
+      /* Banco de situaciones: 3 por centro real (listas y contexto del
+         Centro Comunitario La Salle Neza). La que te toca es aleatoria.
+         Todo lo correcto sale de las tarjetas: los 5 pasos y el semáforo. */
+      var SITUATIONS = {
+        primaria: [
+          { titulo: "Las burlas a media actividad",
+            texto: "Están en plena actividad en la primaria cuando escuchas las risas: dos niños le ponen apodos a un compañero y los demás se ríen. El niño baja la cabeza, deja el material en la mesa y dice que ya se quiere ir.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la maestra del grupo",
+            primero: "Respiras y te acercas al niño, a su altura: «Aquí estoy; aquí nadie se burla de nadie»." },
+          { titulo: "El grupo se aburre y se dispersa",
+            texto: "La actividad dejó de interesarles: la mitad del grupo ya no pone atención, varios niños están de pie fuera de su lugar y dos se jalan el mismo material; uno ya levantó la voz.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la maestra de guardia",
+            primero: "Juntas a tu equipo en 30 segundos: nadie improvisa solo frente a un grupo inquieto." },
+          { titulo: "Nadie lo eligió para la dinámica",
+            texto: "Se formaron los equipos y un niño con necesidades distintas quedó fuera: ningún equipo lo eligió. Se fue a sentar solo a una esquina del salón, abrazando su mochila, mientras la dinámica está por arrancar.",
+            nivel: "Verde", canaliza: false, aviso: "a la maestra del grupo",
+            primero: "Te acercas al niño de la esquina sin señalarlo frente a todos: te sientas cerca y lo invitas a la dinámica con un rol pensado para él." }
+        ],
+        parroquia: [
+          { titulo: "El taller se mudó y nadie avisó",
+            texto: "Por las remodelaciones, hoy el taller de la capilla se mueve a otro salón… pero nadie avisó a las familias. Tres papás ya llegaron al lugar de siempre, con sus niños, y no saben a dónde ir.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la encargada de la capilla",
+            primero: "Sales a recibir a las familias con calma y les explicas el cambio: nadie se va con rumores ni a la deriva." },
+          { titulo: "La pregunta delicada frente a todos",
+            texto: "En la parroquia, un niño hace en voz alta una pregunta delicada —de esas que los adultos evitan— y medio grupo se ríe. Otros dos niños ya se animaron a hacer preguntas parecidas y la sesión se sale del tema.",
+            nivel: "Amarillo", canaliza: false, aviso: "al encargado de la parroquia",
+            primero: "Respiras, no te ríes ni regañas: agradeces la pregunta con calma y anotas las dudas para el encargado." },
+          { titulo: "Los papás no llegan por los niños",
+            texto: "Terminó el taller en la parroquia y dos niños siguen esperando: sus papás llevan 30 minutos de retraso y no contestan. Tu equipo ya tiene que irse y no hay otro adulto del centro.",
+            nivel: "Amarillo", canaliza: true, aviso: "al encargado de la parroquia, y nadie deja solos a los niños",
+            primero: "Te quedas con los niños, a la vista de todos: nadie se queda solo porque el equipo «ya se va»." }
+        ],
+        adulto: [
+          { titulo: "Se marea a media actividad",
+            texto: "En el club de adultos mayores, a media actividad con movimiento, una señora se detiene, se agarra de la silla y dice que se siente mareada. Se ve pálida y le cuesta mantener el equilibrio.",
+            nivel: "Amarillo", canaliza: true, aviso: "a la encargada del centro y, si el mareo no se le pasa, al 911",
+            primero: "La ayudas a sentarse despacio, ahí mismo, y te quedas junto a ella hablándole con calma." },
+          { titulo: "La discusión por el lugar en el dominó",
+            texto: "En el club, dos señores discuten fuerte por un lugar en la mesa de dominó: ya alzaron la voz, uno se paró de golpe y los demás participantes se alteraron y miran incómodos.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la encargada del club",
+            primero: "Te acercas con calma, sin tomar partido: bajas el tono antes de tocar el tema del lugar." },
+          { titulo: "«En mi casa nadie me visita»",
+            texto: "En la casa de día, un señor se queda callado a media sesión. Cuando le preguntas cómo está, se le quiebra la voz: dice que en su casa nadie lo visita, y se pone a llorar frente a todos.",
+            nivel: "Verde", canaliza: false, aviso: "a la encargada de la casa de día",
+            primero: "Te sientas junto a él y lo escuchas: a veces el primer auxilio es no tener prisa." }
+        ],
+        biblioteca: [
+          { titulo: "«Esto es para niños chiquitos»",
+            texto: "En la biblioteca, un adolescente suelta frente a todos: «Esto es para niños chiquitos, qué aburrido». Otros dos se ríen de la actividad y ya se quieren parar a media sesión.",
+            nivel: "Verde", canaliza: false, aviso: "a la encargada de la biblioteca",
+            primero: "No lo regañas frente al grupo: le hablas en corto, sin pleito, y le ofreces un rol en serio dentro de la actividad." },
+          { titulo: "El libro que se rompió",
+            texto: "Dos niños se jalan el mismo libro de historias en la biblioteca y, en el forcejeo, se rompe una página. Uno se echa a llorar y el otro grita que él lo agarró primero.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la encargada de la biblioteca",
+            primero: "Te pones entre los dos con calma y aseguras el libro: primero las personas, después la página." },
+          { titulo: "Un niño nuevo que nadie conoce",
+            texto: "A mitad de la sesión en la biblioteca llega un niño solo, de unos 7 años. Nadie del equipo lo conoce, no está en la lista y no sabe decir quién viene por él.",
+            nivel: "Amarillo", canaliza: true, aviso: "a la encargada de la biblioteca, y el niño no sale con nadie sin avisar",
+            primero: "Te acercas al niño con calma, te presentas y te quedas con él a la vista de todos." }
+        ],
+        ceiba: [
+          { titulo: "«Esto no es para mí»",
+            texto: "Un educando de CEIBA guarda sus cosas a media sesión: dice que ya no va a volver, que «esto no es para él» y que le da vergüenza avanzar más lento que los demás.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la coordinación de CEIBA",
+            primero: "Te sientas con él, a su ritmo: aquí eres su guía, no su jefe; primero que se sienta escuchado." },
+          { titulo: "El examen que sí cuesta",
+            texto: "En CEIBACH, una educanda se desespera: su compañero ya terminó el ejercicio y ella sigue a la mitad. Cierra su cuaderno y dice que mejor deja el examen EXACER, que «nomás está gastando dinero».",
+            nivel: "Amarillo", canaliza: false, aviso: "a la coordinación de CEIBACH",
+            primero: "Te sientas junto a ella y bajas el ritmo: nadie se prepara para un examen con la cabeza hecha nudo." },
+          { titulo: "Llegaron solo dos educandos",
+            texto: "Hoy llegaron solo dos educandos a la sesión de CEIBA. El salón está casi vacío, tu equipo se mira desanimado y sobre la mesa están los volantes de una difusión en la comunidad que nunca se ha hecho.",
+            nivel: "Verde", canaliza: false, aviso: "a la coordinación de CEIBA",
+            primero: "Juntas al equipo un minuto: dos educandos también merecen la sesión completa, y el día se puede aprovechar." }
+        ],
+        mujer: [
+          { titulo: "Se quiebra frente al grupo",
+            texto: "En una sesión de la Dirección de la Mujer, una participante empieza a contar algo personal y se quiebra a media frase. Las demás se quedan en silencio, sin saber qué hacer, y la sesión se detiene.",
+            nivel: "Amarillo", canaliza: true, aviso: "al personal de la Dirección de la Mujer, para que la acompañen como se debe",
+            primero: "Bajas el ritmo del grupo con calma y te acercas a ella sin exponerla más: primero la persona, después la sesión." },
+          { titulo: "La niña sola en la entrada",
+            texto: "Una niña de 6 años quedó sentada sola en la entrada: su mamá entró a su sesión y nadie quedó a cargo de ella. La niña ya se paró dos veces a buscarla, llorando.",
+            nivel: "Amarillo", canaliza: true, aviso: "al personal de la Dirección de la Mujer, sin dejar sola a la niña ni un minuto",
+            primero: "Te quedas con la niña de inmediato, a la vista de todos: una niña sola no espera «a ver si llega alguien»." },
+          { titulo: "El malentendido que casi la saca",
+            texto: "Dos participantes tuvieron un malentendido por un comentario en el taller. Una se levanta, recoge sus cosas y dice que ya no va a volver; la otra se queda callada, con los brazos cruzados.",
+            nivel: "Verde", canaliza: false, aviso: "a la facilitadora del taller",
+            primero: "No la detienes a la fuerza ni la dejas irse así: la acompañas unos pasos y la escuchas." }
+        ],
+        salle: [
+          { titulo: "Llegaron solo dos personas",
+            texto: "Es sábado en los talleres de la universidad: tu equipo preparó el taller toda la semana y llegaron solo dos personas. Se miran entre ustedes, desanimados, y alguien suelta: «¿Para qué lo damos?»",
+            nivel: "Verde", canaliza: false, aviso: "a la coordinación del centro",
+            primero: "Respiran y se acomodan: dos personas se merecen el taller completo, no la versión desanimada." },
+          { titulo: "«Este lugar no es para mí»",
+            texto: "Una señora de la comunidad entró al taller «solo a ver»: se sentó hasta atrás, junto a la puerta, y te dice bajito que siente que la universidad «no es para gente como ella».",
+            nivel: "Verde", canaliza: false, aviso: "a la coordinación del centro",
+            primero: "Te acercas sin hacer ruido: le sonríes, le ofreces un lugar junto a ti y cero discursos." },
+          { titulo: "Se fue la luz a media sesión",
+            texto: "A media sesión del taller se va la luz del salón y la bocina deja de funcionar. El grupo ya está formado, en penumbra, y la gente se impacienta y empieza a pararse de sus lugares.",
+            nivel: "Amarillo", canaliza: false, aviso: "a la coordinación del centro y a mantenimiento del salón",
+            primero: "Voz tranquila y clara: «Seguimos, no se preocupen» — y juntas al grupo antes de que se disperse." }
+        ]
+      };
+
+      /* Piezas de acomodo y frase de delegación, derivados de CADA situación
+         (mismo orden que el banco SITUATIONS). orden = cómo pasó, en orden.
+         frase = bloques QUÉ → QUIÉN → CUÁNDO → CONFIRMACIÓN. */
+      var EXTRAS = {
+        primaria: [
+          { orden: ["Dos niños le ponen apodos a un compañero en plena actividad", "Los demás se ríen y el niño baja la cabeza", "El niño deja el material en la mesa y dice que ya se quiere ir"],
+            frase: ["Te quedas con el niño, a su altura, y le dices que aquí nadie se burla de nadie", "tú, que estás junto a su mesa", "ahora mismo, mientras yo hablo con el grupo", "y me confirmas en cuanto esté tranquilo, ¿va?"] },
+          { orden: ["La actividad dejó de interesarles y el grupo se dispersó", "Varios niños ya están de pie, fuera de su lugar", "Dos niños se jalan el mismo material y uno levanta la voz"],
+            frase: ["Juntas al grupo de nuevo y arrancas la actividad corta que traemos de respaldo", "tú, que te sabes la dinámica de cierre", "ahora mismo, antes de que la discusión crezca", "y me confirmas cuando todos estén sentados, ¿va?"] },
+          { orden: ["Se formaron los equipos para la dinámica", "Ningún equipo eligió al niño con necesidades distintas", "El niño se fue a sentar solo, a una esquina, con su mochila"],
+            frase: ["Invitas al niño a ser el encargado de repartir el material de la dinámica", "tú, que traes los materiales en la mano", "ahora mismo, antes de que arranque el primer equipo", "y me confirmas cuando ya esté participando, ¿va?"] }
+        ],
+        parroquia: [
+          { orden: ["Por la remodelación, el taller se mueve hoy a otro salón", "Nadie avisó del cambio a las familias", "Tres papás llegaron con sus niños al lugar de siempre"],
+            frase: ["Te quedas en el lugar de siempre y guías a las familias al salón nuevo", "tú, que ya conoces el camino entre los dos salones", "ahora mismo, hasta que no quede nadie esperando ahí", "y me avisas cuando ya estén todos en el salón nuevo, ¿va?"] },
+          { orden: ["Un niño hace en voz alta una pregunta delicada", "Medio grupo se ríe y otros niños se animan a preguntar", "La sesión se empieza a salir del tema"],
+            frase: ["Anotas las preguntas del grupo y se las pasas al encargado al final", "tú, que traes la libreta del equipo", "ahora mismo, sin reírte ni regañar a nadie", "y me muestras la lista antes de que nos vayamos, ¿va?"] },
+          { orden: ["Terminó el taller y el equipo ya debe retirarse", "Dos niños siguen esperando a sus papás", "Ya pasaron 30 minutos y nadie ha llegado por ellos"],
+            frase: ["Te quedas con los dos niños, a la vista de todos, y les marcas a sus papás", "tú, que traes el registro con los teléfonos de las familias", "ahora mismo, hasta que cada niño se vaya con su familia", "y me confirmas en cuanto se vaya el último, ¿va?"] }
+        ],
+        adulto: [
+          { orden: ["A media actividad con movimiento, una señora se detiene", "Se agarra de la silla y dice que se siente mareada", "Se ve pálida y le cuesta mantener el equilibrio"],
+            frase: ["La acompañas a sentarse en la silla más cercana y te quedas junto a ella", "tú, que estás a su lado", "ahora mismo, sin intentar moverla a otro lugar", "y me avisas si el mareo no se le pasa en unos minutos, ¿va?"] },
+          { orden: ["Dos señores se disputan un lugar en la mesa de dominó", "La discusión sube de tono y uno se para de golpe", "Los demás participantes se alteran y miran incómodos"],
+            frase: ["Te sientas entre los dos y propones retomar la partida con un café de por medio", "tú, que te llevas bien con ambos", "ahora mismo, antes de que la discusión crezca", "y me confirmas cuando el grupo ya esté tranquilo, ¿va?"] },
+          { orden: ["Un señor se queda callado a media sesión", "Al preguntarle cómo está, se le quiebra la voz", "Dice que en su casa nadie lo visita y se pone a llorar"],
+            frase: ["Te sientas junto a él y lo escuchas, sin prisas y sin interrumpirlo", "tú, que estás en su mesa", "ahora mismo, mientras el grupo sigue con la actividad", "y al final me cuentas cómo quedó, ¿va?"] }
+        ],
+        biblioteca: [
+          { orden: ["Un adolescente dice frente a todos que la actividad es «para niños chiquitos»", "Otros dos se ríen de la actividad", "Ya se quieren parar y salirse a media sesión"],
+            frase: ["Le das al adolescente un rol en serio: que lleve el marcador y los tiempos de la actividad", "tú, que estás junto a su mesa", "ahora mismo, antes de que convenza a los demás de pararse", "y me confirmas si se queda participando, ¿va?"] },
+          { orden: ["Dos niños quieren el mismo libro de historias al mismo tiempo", "Se lo jalan entre los dos, frente al grupo", "Una página se rompe y uno de los niños se echa a llorar"],
+            frase: ["Guardas el libro roto y traes otro título para el niño que se quedó sin leer", "tú, que estás junto al estante", "ahora mismo, mientras yo hablo con los dos niños", "y me confirmas cuando cada uno tenga su libro, ¿va?"] },
+          { orden: ["A mitad de la sesión llega un niño solo, de unos 7 años", "Nadie del equipo lo conoce ni está en la lista", "El niño no sabe decir quién viene por él"],
+            frase: ["Te quedas con el niño, a la vista del grupo, y le preguntas su nombre con calma", "tú, que estás junto a la puerta", "ahora mismo, sin dejarlo salir con nadie", "y me avisas en cuanto la encargada esté al tanto, ¿va?"] }
+        ],
+        ceiba: [
+          { orden: ["Un educando guarda sus cosas a media sesión", "Dice que ya no va a volver, que «esto no es para él»", "Confiesa que le da vergüenza avanzar más lento que los demás"],
+            frase: ["Te sientas con él y revisan juntos lo que sí ha avanzado desde que empezó", "tú, que llevas su cuaderno de avance", "ahora mismo, antes de que se vaya del salón", "y me cuentas al final si decidió quedarse, ¿va?"] },
+          { orden: ["Su compañero ya terminó el ejercicio y ella sigue a la mitad", "La educanda se desespera y cierra su cuaderno", "Dice que mejor deja el examen EXACER, que nomás está gastando dinero"],
+            frase: ["Te sientas con ella y desarman el ejercicio en pasos chiquitos, uno por uno", "tú, que ya pasaste por ese mismo tema", "ahora mismo, sin mencionar el examen por un rato", "y me confirmas cuando termine el primer paso, ¿va?"] },
+          { orden: ["Hoy llegaron solo dos educandos a la sesión", "El salón está casi vacío y el equipo se desanima", "Sobre la mesa están los volantes de una difusión que nunca se ha hecho"],
+            frase: ["Sales con los volantes a invitar a la gente de la comunidad al programa", "tú, que conoces las calles de alrededor", "ahora mismo, en lo que yo doy la sesión a los dos que sí llegaron", "y me avisas cuántas personas se interesaron, ¿va?"] }
+        ],
+        mujer: [
+          { orden: ["Una participante empieza a contar algo personal frente al grupo", "Se le quiebra la voz a media frase", "El grupo entero se queda en silencio, sin saber qué hacer"],
+            frase: ["Te sientas junto a ella y le ofreces agua y un pañuelo, sin pedirle que siga contando", "tú, que estás en su mesa", "ahora mismo, mientras yo le doy aire al grupo", "y me avisas si necesita salir un momento a respirar, ¿va?"] },
+          { orden: ["Una niña de 6 años quedó sola en la entrada del centro", "Su mamá entró a su sesión y nadie quedó a cargo de ella", "La niña ya se paró dos veces a buscarla, llorando"],
+            frase: ["Te quedas con la niña, a la vista de todos, y le ofreces colores para dibujar", "tú, que estás junto a la entrada", "ahora mismo, hasta que su mamá salga de la sesión", "y me confirmas en cuanto estén juntas otra vez, ¿va?"] },
+          { orden: ["Dos participantes tuvieron un malentendido por un comentario del taller", "Una se levanta y recoge sus cosas", "Dice que ya no va a volver al taller"],
+            frase: ["La acompañas a la puerta y la escuchas un momento, sin tratar de convencerla", "tú, que te llevas bien con ella", "ahora mismo, antes de que salga del centro", "y me cuentas qué te dijo, para hablarlo con la facilitadora, ¿va?"] }
+        ],
+        salle: [
+          { orden: ["El equipo preparó el taller durante toda la semana", "Es sábado y llegaron solo dos personas al taller", "Alguien del equipo suelta: «¿Para qué lo damos?»"],
+            frase: ["Das el taller completo, como si el salón estuviera lleno", "tú, que traes la primera parte de la sesión", "ahora mismo, a la hora marcada", "y al final me cuentas cómo les fue a los dos, ¿va?"] },
+          { orden: ["Una señora de la comunidad entró al taller «solo a ver»", "Se sentó hasta atrás, junto a la puerta", "Dice bajito que la universidad «no es para gente como ella»"],
+            frase: ["La invitas a sentarse junto a ti y le pasas el material como a cualquier participante", "tú, que estás en la primera fila", "ahora mismo, sin hacer un anuncio frente a todos", "y me confirmas si se quedó hasta el final, ¿va?"] },
+          { orden: ["El grupo del taller ya está formado a media sesión", "Se va la luz del salón y la bocina deja de funcionar", "La gente se impacienta y empieza a pararse de sus lugares"],
+            frase: ["Pasas a la dinámica de conversación, sin bocina: la que no necesita equipo", "tú, que te sabes la dinámica de memoria", "ahora mismo, antes de que el grupo se disperse", "y me confirmas cuando todos estén participando, ¿va?"] }
+        ]
+      };
+
+      /* Anclas de personalización por situación (mismo orden que
+         SITUATIONS y EXTRAS): la persona concreta, el foco concreto y
+         el riesgo concreto de ESA turbulencia. Las respuestas de cada
+         pregunta se construyen con estas anclas para que ningún set
+         se repita igual entre situaciones distintas. */
+      var ANCHORS = {
+        primaria: [
+          { quien: "el niño al que le ponen apodos", foco: "el apodo que le ponen al compañero", riesgo: "que el niño se vaya humillado y no quiera volver" },
+          { quien: "los niños que ya se pararon de su lugar", foco: "el grupo disperso y el material que se jalan", riesgo: "que el jalón del material pase a empujones entre los niños" },
+          { quien: "el niño que se fue a la esquina con su mochila", foco: "el niño sin equipo, solo en la esquina", riesgo: "que el niño pase toda la dinámica excluido, frente a todos" }
+        ],
+        parroquia: [
+          { quien: "los tres papás que llegaron con sus niños al lugar de siempre", foco: "la espera de las familias en el salón equivocado", riesgo: "que las familias se regresen a su casa sin saber del cambio de salón" },
+          { quien: "el niño que hizo la pregunta delicada", foco: "la pregunta delicada y las risas del grupo", riesgo: "que el tema se trate entre burlas frente a todos los niños" },
+          { quien: "los dos niños que siguen esperando a sus papás", foco: "la espera de los dos niños, sin que nadie conteste el teléfono", riesgo: "que dos niños se queden sin ningún adulto a cargo" }
+        ],
+        adulto: [
+          { quien: "la señora que se agarró de la silla porque se mareó", foco: "el mareo de la señora a media actividad", riesgo: "que la señora se caiga o que el mareo sea algo más serio" },
+          { quien: "los dos señores que discuten en la mesa de dominó", foco: "la discusión por el lugar en el dominó", riesgo: "que la discusión pase de las palabras a los empujones" },
+          { quien: "el señor que se puso a llorar a media sesión", foco: "el señor que llora frente a todo el grupo", riesgo: "que se quede llorando frente a todos sin que nadie se acerque" }
+        ],
+        biblioteca: [
+          { quien: "el adolescente que dijo que esto es «para niños chiquitos»", foco: "el reto del adolescente frente al grupo", riesgo: "que convenza a los demás de pararse y dejar la actividad" },
+          { quien: "los dos niños que se jalaron el libro de historias", foco: "el libro jalado y su página rota", riesgo: "que el forcejeo pase del libro a los niños" },
+          { quien: "el niño de unos 7 años que llegó solo y no está en la lista", foco: "el niño que llegó solo, sin estar en la lista", riesgo: "que el niño salga con alguien que no es su familia" }
+        ],
+        ceiba: [
+          { quien: "el educando que guardó sus cosas para ya no volver", foco: "el educando que quiere dejar el programa por vergüenza", riesgo: "que deje de estudiar por vergüenza y ya no regrese" },
+          { quien: "la educanda que cerró su cuaderno a la mitad del ejercicio", foco: "el cuaderno cerrado y el examen que sí cuesta", riesgo: "que abandone su examen por desesperación, no por falta de capacidad" },
+          { quien: "los dos educandos que sí llegaron a la sesión", foco: "la sesión con solo dos educandos y los volantes sin repartir", riesgo: "que los dos que sí llegaron reciban una sesión a medias" }
+        ],
+        mujer: [
+          { quien: "la participante que se quebró a media frase", foco: "lo personal que la participante alcanzó a contar", riesgo: "que quede expuesta frente al grupo sin el acompañamiento que necesita" },
+          { quien: "la niña de 6 años que quedó sola en la entrada", foco: "la niña sola en la entrada, buscando a su mamá", riesgo: "que la niña salga a buscar a su mamá y se pierda" },
+          { quien: "la participante que recogió sus cosas para ya no volver", foco: "el malentendido por el comentario del taller", riesgo: "que se vaya enojada y no vuelva al taller" }
+        ],
+        salle: [
+          { quien: "las dos personas que sí llegaron al taller", foco: "el taller preparado toda la semana, con solo dos personas", riesgo: "que esas dos personas reciban la versión desanimada del taller" },
+          { quien: "la señora que se sentó junto a la puerta, «solo a ver»", foco: "su idea de que la universidad no es para ella", riesgo: "que se vaya creyendo que este lugar no es para gente como ella" },
+          { quien: "la gente que ya se está parando de sus lugares", foco: "la sesión sin luz y con la bocina apagada", riesgo: "que el grupo se disperse antes de poder retomar la sesión" }
+        ]
+      };
+
+      var STEPS = [
+        { name: "Pausa", verb: "Paro", desc: "Respira antes de reaccionar. En caliente, todo sale peor." },
+        { name: "Evalúa", verb: "Miro", desc: "¿Qué pasa? Primero las personas. ¿Verde, amarillo o rojo?" },
+        { name: "Decide", verb: "Decido", desc: "¿Lo resolvemos o lo canalizamos? Decidir también es pedir ayuda a tiempo." },
+        { name: "Delega", verb: "Reparto", desc: "Nadie carga solo: un rol claro por persona, según lo que cada quien sabe hacer." },
+        { name: "Registra", verb: "Anoto", desc: "Qué pasó, qué hicimos, a quién avisamos y qué quedó pendiente." }
+      ];
+
+      function opt(t, ok) { return { t: t, ok: !!ok }; }
+
+      function buildQuestions(sit) {
+        var qs = [];
+        /* Sección 1 · PAUSA — primero el acomodo: comprobar que leyó su situación */
+        qs.push({ s: 0, type: "order", kind: "historia",
+          prompt: "Antes de actuar: demuestra que leíste tu turbulencia. Toca los bloques en orden.",
+          guide: "", pieces: sit.orden.slice() });
+        qs.push({ s: 0, prompt: "Acaba de pasar esto. ¿Qué hace la tripulación en el primer minuto?",
+          options: shuffle([ opt(sit.primero, true),
+            opt("Repartir todo de inmediato, cada quien por su lado, sin detenerse a ver qué está pasando con " + sit.quien + "."),
+            opt("Señalar frente a todos a un culpable por " + sit.foco + ", para que quede claro quién la regó y no vuelva a pasar."),
+            opt("Seguir con la actividad como si nada: si nadie dice nada, " + sit.foco + " se olvida en un rato y nadie se alarma.") ]) });
+        /* Sección 2 · EVALÚA */
+        var niveles = {
+          Verde: "Verde — Es incómodo, pero el equipo puede resolverlo en el momento, con calma y sin riesgo para nadie.",
+          Amarillo: "Amarillo — Necesita atención inmediata y avisar al encargado; si se ignora, puede crecer y complicarse.",
+          Rojo: "Rojo — Hay una persona en riesgo o algo que supera al equipo: se actúa y se canaliza de inmediato."
+        };
+        qs.push({ s: 1, prompt: "Con lo que leíste, ¿de qué color es esta turbulencia?",
+          options: shuffle(["Verde", "Amarillo", "Rojo"].map(function (n) { return opt(niveles[n], n === sit.nivel); })) });
+        qs.push({ s: 1, prompt: "Al evaluar, ¿qué miras PRIMERO?",
+          options: shuffle([ opt("A las personas: qué está pasando con " + sit.quien + " y si alguien necesita ayuda ya, antes que cualquier otra cosa.", true),
+            opt("El material y el reloj: cuánto se va a retrasar la sesión por " + sit.foco + " y qué se alcanza a recuperar después."),
+            opt("Buscar de quién fue la culpa en " + sit.foco + ", para reportarlo bien desde el principio y que quede claro quién fue."),
+            opt("La imagen del equipo: qué van a pensar los demás de cómo manejamos " + sit.foco + " frente a todos.") ]) });
+        /* Sección 3 · DECIDE */
+        var decideOpts;
+        if (sit.canaliza) {
+          decideOpts = [ opt("Se canaliza: avisamos de inmediato " + sit.aviso + ", y acompañamos mientras llega la ayuda.", true),
+            opt("La resolvemos solos entre el equipo, sin avisar a nadie: entre menos gente sepa de " + sit.foco + ", mejor."),
+            opt("La atendemos nosotros primero, con calma, y avisamos al encargado hasta el final, cuando ya no haya peligro para " + sit.quien + "."),
+            opt("La dejamos en pausa y esperamos a que alguien más venga a atender " + sit.foco + ", mientras seguimos con otra cosa.") ];
+        } else {
+          decideOpts = [ opt("La resolvemos en equipo, con los 5 pasos, avisando " + sit.aviso + " desde el inicio.", true),
+            opt("Se canaliza todo de inmediato: suspendemos la actividad completa y que otra persona se haga cargo de " + sit.foco + "."),
+            opt("La resuelve una sola persona del equipo, la que se vea más tranquila, para no hacer bola entre todos con " + sit.foco + "."),
+            opt("La dejamos así por el momento, seguimos con la actividad y comentamos " + sit.foco + " al final de la jornada, ya con calma.") ];
+        }
+        qs.push({ s: 2, prompt: "¿Esta situación la resuelve tu equipo o se canaliza?", options: shuffle(decideOpts) });
+        qs.push({ s: 2, prompt: "¿Qué hace que una situación se canalice en vez de resolverse en el momento?",
+          options: shuffle([ opt("Que haya riesgo para una persona —" + sit.riesgo + "— o que el asunto supere lo que el equipo puede hacer con seguridad.", true),
+            opt("Que " + sit.foco + " le toque a un equipo ya cansado, al final de la jornada."),
+            opt("Que " + sit.foco + " se vea tan complicado que nadie del equipo quiera hacerse responsable."),
+            opt("Que haya mucha gente presente y al equipo le dé pena equivocarse con " + sit.foco + " frente a todos.") ]) });
+        /* Sección 4 · DELEGA */
+        qs.push({ s: 3, prompt: "Son 3 en tu equipo. ¿Cómo se reparten en esta situación?",
+          options: shuffle([ opt("Uno se queda junto a " + sit.quien + ", otro mantiene al grupo en la actividad y el tercero avisa al encargado: nadie hace todo.", true),
+            opt("Los tres se van con " + sit.quien + " y dejan al grupo solo un rato: ya se pueden cuidar entre ellos."),
+            opt("El de más experiencia se encarga solo de " + sit.foco + "; los demás observan de cerca y aprenden para la próxima."),
+            opt("Cada quien ayuda en lo que le nazca con " + sit.foco + ", sin acordar roles, para no perder ni un segundo.") ]) });
+        /* Delegar en 1 frase: acomodar los bloques de SU situación */
+        qs.push({ s: 3, type: "order", kind: "frase",
+          prompt: "Ahora sí, delega en 1 frase. La situación está arriba: arma la frase tocando los bloques en orden.",
+          guide: "QUÉ → QUIÉN → CUÁNDO → CONFIRMACIÓN",
+          pieces: sit.frase.slice() });
+        /* Sección 5 · REGISTRA */
+        qs.push({ s: 4, prompt: "Al final, ¿qué queda anotado?",
+          options: shuffle([ opt("Qué pasó con " + sit.quien + ", qué hicimos, a quién avisamos y qué quedó pendiente: pocas líneas, pero completo.", true),
+            opt("Solo el nombre de la persona «responsable» de " + sit.foco + ", para que quede asentado quién fue."),
+            opt("Nada: " + sit.foco + " ya pasó, y anotarlo solo sirve para buscar culpables entre el equipo."),
+            opt("Solo lo bonito de " + sit.foco + ", para que el reporte se vea positivo y nadie se preocupe.") ]) });
+        qs.push({ s: 4, prompt: "¿Para qué sirve registrar, si la situación ya pasó?",
+          options: shuffle([ opt("Para que el encargado sepa qué pasó con " + sit.quien + " y el próximo equipo no empiece de cero.", true),
+            opt("Para tener con qué defenderse si alguien se queja de cómo se atendió " + sit.foco + "."),
+            opt("Para cumplir el requisito de las prácticas y liberar el trámite: el papel se llena y " + sit.foco + " queda en el olvido."),
+            opt("Para que quede claro quién del equipo falló con " + sit.foco + " y quién hizo bien su parte.") ]) });
+        return qs;
+      }
+
+      /* ---------------- State ---------------- */
+      var G = null;
+      function newGame(name, dest) {
+        var idx = Math.floor(Math.random() * SITUATIONS[dest.id].length);
+        var sit = SITUATIONS[dest.id][idx];
+        var ex = EXTRAS[dest.id][idx];
+        var an = ANCHORS[dest.id][idx];
+        sit = Object.assign({}, sit, { orden: ex.orden, frase: ex.frase, quien: an.quien, foco: an.foco, riesgo: an.riesgo });
+        return {
+          name: name, dest: dest, sit: sit,
+          questions: buildQuestions(sit),
+          qi: 0, wrongsThisQ: 0, lock: false, over: false,
+          totalStrikes: 0, orderPlaced: 0,
+          sections: STEPS.map(function () { return { strikes: 0, correct: 0, closed: 0, eliminated: false, touched: false }; }),
+          endAt: Date.now() + 300000, timerId: null,
+          fraseArmada: "",
+          reg: { paso: "", hicimos: "", pendiente: "" }
+        };
+      }
+
+      /* ---------------- Screens ---------------- */
+      function show(id) {
+        ["screen-intro", "screen-start", "screen-game", "screen-open", "screen-end"].forEach(function (s) {
+          $(s).classList.toggle("hidden", s !== id);
+        });
+        var playing = (id === "screen-game" || id === "screen-open");
+        $("playbar").classList.toggle("hidden", !playing);
+        $("flyer-strip").classList.toggle("hidden", !playing && id !== "screen-end");
+        window.scrollTo({ top: 0 });
+      }
+
+      function renderStrip() {
+        var strip = $("flyer-strip");
+        strip.innerHTML = "";
+        STEPS.forEach(function (st, i) {
+          var sec = G.sections[i];
+          var d = document.createElement("div");
+          d.className = "slot" + (sec.eliminated ? " lost" : (sec.correct === 2 ? " done" : ""));
+          d.innerHTML = STEP_ICONS[i] + "<span>" + (sec.correct === 2 && !sec.eliminated ? "✓ " : "") + (i + 1) + " " + st.verb + "</span>";
+          strip.appendChild(d);
+        });
+      }
+
+      function updateProgress() {
+        if (!G) return;
+        var total = G.questions.length;
+        var onOpen = !$("screen-open").classList.contains("hidden");
+        var doneQ = onOpen ? total : Math.min(G.qi, total);
+        var pct = Math.round((doneQ / total) * 100);
+        if (G.over) pct = 100;
+        var fill = $("progress-fill");
+        if (fill) fill.style.width = pct + "%";
+        var stepEl = $("progress-step");
+        if (stepEl) {
+          /* Solo el nombre de la etapa actual: sin porcentaje, sin
+             "de 5" y sin número de pregunta — el jugador no sabe
+             en qué pregunta va ni cuánto le falta */
+          if (G.over) stepEl.textContent = "Recorrido completo";
+          else if (onOpen) stepEl.textContent = "Registra";
+          else {
+            var q = G.questions[Math.min(G.qi, total - 1)];
+            stepEl.textContent = STEPS[q.s].name;
+          }
+        }
+        var marks = $("progress-marks");
+        if (marks) {
+          Array.prototype.forEach.call(marks.children, function (m, i) {
+            var sec = G.sections[i];
+            m.classList.toggle("on", !!(sec && sec.correct === 2 && !sec.eliminated) || pct >= (i + 1) * 20);
+          });
+        }
+      }
+
+      function renderStrikes() {
+        var sec = G.sections[G.questions[G.qi].s];
+        var dots = $("q-strikes").querySelectorAll("i");
+        dots.forEach(function (d, i) { d.classList.toggle("hit", i < sec.strikes); });
+      }
+
+      function fmt(ms) {
+        var s = Math.max(0, Math.ceil(ms / 1000));
+        return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+      }
+
+      function tick() {
+        var left = G.endAt - Date.now();
+        var t = $("timer");
+        t.textContent = fmt(left);
+        /* Azul marino normal hasta 1:30; desde ahí, rojo y parpadeo
+           que acelera por tramos conforme se acerca a cero */
+        t.classList.toggle("urgent", left <= 90000 && left > 45000);
+        t.classList.toggle("urgent2", left <= 45000 && left > 20000);
+        t.classList.toggle("urgent3", left <= 20000 && left > 0);
+        if (left <= 0) { finish("time"); }
+      }
+
+      function renderQuestion() {
+        var q = G.questions[G.qi];
+        var sec = G.sections[q.s];
+        sec.touched = true;
+        G.wrongsThisQ = 0;
+        G.lock = false;
+        $("sit-icon").innerHTML = G.dest.icon;
+        $("sit-title").textContent = G.sit.titulo;
+        $("sit-text").textContent = G.sit.texto;
+        $("q-step").innerHTML = STEP_ICONS[q.s] + "<span>" + STEPS[q.s].name + "</span>";
+        $("q-prompt").textContent = q.prompt;
+        $("feedback").textContent = "";
+        $("feedback").className = "feedback";
+        renderStrikes();
+        renderStrip();
+        updateProgress();
+        var box = $("options");
+        box.innerHTML = "";
+        box.classList.toggle("grid4", q.type !== "order" && q.options.length === 4);
+        var guide = $("order-guide"), line = $("order-line");
+        if (q.type === "order") {
+          G.orderPlaced = 0;
+          guide.textContent = q.guide || "";
+          guide.classList.toggle("hidden", !q.guide);
+          line.classList.remove("hidden", "revealed");
+          line.innerHTML = '<span class="ph">Toca los bloques en el orden correcto…</span>';
+          var idxs = shuffle(q.pieces.map(function (_, i) { return i; }));
+          if (idxs.every(function (v, i) { return v === i; })) idxs.reverse();
+          idxs.forEach(function (pi) {
+            var b = document.createElement("button");
+            b.className = "opt chip";
+            b.innerHTML = '<span class="grip">' + GRIP + '</span><span class="chip-txt"></span>';
+            b.querySelector(".chip-txt").textContent = q.pieces[pi];
+            b.setAttribute("data-piece", pi);
+            b.addEventListener("click", function () { onChip(b, pi); });
+            box.appendChild(b);
+          });
+        } else {
+          guide.classList.add("hidden");
+          line.classList.add("hidden");
+          q.options.forEach(function (o, oi) {
+            var b = document.createElement("button");
+            b.className = "opt";
+            b.innerHTML = '<span class="shape">' + SHAPES[oi % SHAPES.length] + '</span><span class="opt-txt"></span>';
+            b.querySelector(".opt-txt").textContent = o.t;
+            b.addEventListener("click", function () { onOption(b, o); });
+            box.appendChild(b);
+          });
+        }
+      }
+
+      function updateOrderLine(q) {
+        var placed = q.pieces.slice(0, G.orderPlaced);
+        $("order-line").innerHTML = placed.length
+          ? placed.map(function (p) { return esc(p); }).join(" · ")
+          : '<span class="ph">Toca los bloques en el orden correcto…</span>';
+      }
+
+      function closeOrderQuestion(q, sec) {
+        G.lock = true;
+        sec.closed++;
+        Array.prototype.forEach.call($("options").children, function (c) { c.disabled = true; });
+        var line = $("order-line");
+        line.classList.add("revealed");
+        line.innerHTML = "<b>El orden correcto era:</b> " + q.pieces.map(function (p) { return esc(p); }).join(" → ");
+        $("feedback").textContent = "✗ Segundo error en este ejercicio: se cierra sin completarse. El orden bueno quedó marcado arriba.";
+        $("feedback").className = "feedback bad";
+        renderStrip();
+        setTimeout(nextQuestion, 2300);
+      }
+
+      function onChip(btn, pieceIdx) {
+        if (!G || G.lock || G.over) return;
+        var q = G.questions[G.qi];
+        var sec = G.sections[q.s];
+        if (pieceIdx === G.orderPlaced) {
+          btn.disabled = true;
+          btn.classList.add("right");
+          G.orderPlaced++;
+          updateOrderLine(q);
+          if (G.orderPlaced === q.pieces.length) {
+            G.lock = true;
+            sec.correct++;
+            if (q.kind === "frase") {
+              var f = q.pieces.join(" ");
+              G.fraseArmada = f.charAt(0).toUpperCase() + f.slice(1);
+            }
+            $("feedback").textContent = q.kind === "frase"
+              ? "✔ Frase armada completa. Así se delega: qué, quién, cuándo y confirmación."
+              : (sec.strikes === 0 ? "✔ Orden correcto. Sí leíste tu turbulencia." : "✔ Orden correcto. La sección sigue, con " + sec.strikes + (sec.strikes === 1 ? " tache." : " taches."));
+            $("feedback").className = "feedback good";
+            renderStrip();
+            setTimeout(nextQuestion, 900);
+          }
+          return;
+        }
+        /* Wrong block */
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        vibrate(180);
+        G.wrongsThisQ++;
+        sec.strikes++;
+        G.totalStrikes++;
+        renderStrikes();
+        if (sec.strikes >= 3) {
+          G.lock = true;
+          sec.eliminated = true;
+          Array.prototype.forEach.call($("options").children, function (c) { c.disabled = true; });
+          $("feedback").textContent = "✗ Tercer tache de la sección…";
+          $("feedback").className = "feedback bad";
+          renderStrip();
+          setTimeout(showSevere, 650);
+          return;
+        }
+        if (G.wrongsThisQ >= 2) { closeOrderQuestion(q, sec); return; }
+        $("feedback").textContent = "✗ Ese bloque no va ahí. Llevas un tache en esta sección — el segundo error cierra el ejercicio.";
+        $("feedback").className = "feedback bad";
+      }
+
+      function onOption(btn, o) {
+        if (!G || G.lock || G.over) return;
+        var q = G.questions[G.qi];
+        var sec = G.sections[q.s];
+        if (o.ok) {
+          G.lock = true;
+          btn.classList.add("right");
+          Array.prototype.forEach.call($("options").children, function (c) { c.disabled = true; });
+          sec.correct++;
+          $("feedback").textContent = sec.strikes === 0 ? "✔ Eso. La tripulación avanza." : "✔ Correcto. La sección sigue, con " + sec.strikes + (sec.strikes === 1 ? " tache." : " taches.");
+          $("feedback").className = "feedback good";
+          renderStrip();
+          setTimeout(nextQuestion, 750);
+          return;
+        }
+        /* Wrong tap */
+        btn.disabled = true;
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        vibrate(180);
+        G.wrongsThisQ++;
+        sec.strikes++;
+        G.totalStrikes++;
+        renderStrikes();
+        if (sec.strikes >= 3) {
+          G.lock = true;
+          sec.eliminated = true;
+          Array.prototype.forEach.call($("options").children, function (c) { c.disabled = true; });
+          $("feedback").textContent = "✗ Tercer tache de la sección…";
+          $("feedback").className = "feedback bad";
+          renderStrip();
+          setTimeout(showSevere, 650);
+          return;
+        }
+        if (G.wrongsThisQ >= 2) {
+          G.lock = true;
+          sec.closed++;
+          Array.prototype.forEach.call($("options").children, function (c) { c.disabled = true; });
+          var right = q.options.filter(function (x) { return x.ok; })[0];
+          Array.prototype.forEach.call($("options").children, function (c) { if (c.textContent === right.t) c.classList.add("right"); });
+          $("feedback").textContent = "✗ Segundo error en la misma pregunta: se cierra sin completarse. La buena era la marcada en verde.";
+          $("feedback").className = "feedback bad";
+          renderStrip();
+          setTimeout(nextQuestion, 2100);
+          return;
+        }
+        $("feedback").textContent = "✗ Ese no. Llevas un tache en esta sección — piensa antes del siguiente toque, el segundo error cierra la pregunta.";
+        $("feedback").className = "feedback bad";
+      }
+
+      function showSevere() {
+        if (G.over) return;
+        vibrate([120, 60, 120, 60, 200]);
+        $("overlay-severe").classList.remove("hidden");
+        setTimeout(function () {
+          $("overlay-severe").classList.add("hidden");
+          nextQuestion();
+        }, 2600);
+      }
+
+      function nextQuestion() {
+        if (G.over) return;
+        G.qi++;
+        while (G.qi < G.questions.length && G.sections[G.questions[G.qi].s].eliminated) G.qi++;
+        if (G.qi >= G.questions.length) {
+          show("screen-open");
+          updateProgress();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function sectionStatus(sec) {
+        if (sec.eliminated) return { key: "lost", label: "Eliminada · turbulencia severa" };
+        if (sec.correct === 2) {
+          if (sec.strikes === 0) return { key: "ok", label: "Sellada · sin taches" };
+          return { key: "turb", label: "Sellada con ligera turbulencia · " + sec.strikes + (sec.strikes === 1 ? " tache" : " taches") };
+        }
+        if (sec.touched) return { key: "inc", label: "Incompleta · no se alcanzó a terminar" };
+        return { key: "none", label: "Incompleta · no alcanzada, se acabó el tiempo" };
+      }
+    </script>
+
+    <script>
+      "use strict";
+      function finish(reason) {
+        if (!G || G.over) return;
+        G.over = true;
+        clearInterval(G.timerId);
+        $("overlay-severe").classList.add("hidden");
+        if (!$("screen-open").classList.contains("hidden")) {
+          G.reg.paso = $("reg-paso").value.trim();
+          G.reg.hicimos = $("reg-hicimos").value.trim();
+          G.reg.pendiente = $("reg-pendiente").value.trim();
+        }
+        var done = G.sections.filter(function (s) { return s.correct === 2 && !s.eliminated; }).length;
+        var lost = G.sections.filter(function (s) { return s.eliminated; }).length;
+        var title, text;
+        if (reason === "time") {
+          title = "Se acabó el tiempo";
+          text = "Se cerró el vuelo, como en una emergencia real: sin minutos extra. Esto alcanzaste a construir.";
+        } else if (done === 5 && G.totalStrikes === 0) {
+          title = "🛬 Buen aterrizaje";
+          text = "Las 5 secciones selladas, sin un solo tache. Así vuela una tripulación que prestó atención.";
+        } else if (done === 5) {
+          title = "🛬 Buen aterrizaje";
+          text = "Tarjeta completa. Los taches no son castigo: marcan dónde pausar la próxima vez antes de tocar.";
+        } else {
+          title = "🌧️ Fin del vuelo";
+          text = "Aterrizaste. Lo que no se selló se refuerza: de eso se trata ser tripulación, no pasajero.";
+        }
+        $("verdict-title").textContent = title;
+        $("verdict-text").textContent = text;
+        $("sum-done").textContent = done + "/5";
+        $("sum-errors").textContent = G.totalStrikes;
+        $("sum-lost").textContent = lost;
+        renderFlyer();
+        renderStrip();
+        updateProgress();
+        show("screen-end");
+        $("playbar").classList.add("hidden");
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function renderFlyer() {
+        var html = "";
+        html += '<div class="flyer-head">' + PLANE + '<div><div class="t1">Tarjeta de emergencia del responsable</div><div class="t2">Documento de tripulación · Liderazgo EOE · La Salle</div></div></div>';
+        html += '<div class="flyer-meta">' +
+                '<div class="fm-row"><b>Tripulante:</b> ' + esc(G.name || "Sin nombre") + '</div>' +
+                '<div class="fm-row"><b>Destino:</b> ' + esc(G.dest.name) + ' — ' + esc(G.dest.sub) + '</div>' +
+                '<div class="fm-row"><b>Vuelo:</b> De pasajeros a tripulación</div></div>';
+        html += '<div class="flyer-sit"><b>⚠ Mi turbulencia: ' + esc(G.sit.titulo) + '</b>' + esc(G.sit.texto) + '</div>';
+        html += '<div class="flyer-steps">';
+        STEPS.forEach(function (st, i) {
+          var sec = G.sections[i];
+          var status = sectionStatus(sec);
+          var taches = sec.strikes === 0 ? "sin taches" : '<span class="x">' + "✗".repeat(sec.strikes) + '</span> ' + sec.strikes + (sec.strikes === 1 ? " tache" : " taches");
+          var rots = ["-10deg", "-8deg", "-11deg", "-9deg", "-10deg"];
+          var stamp;
+          if (status.key === "ok") stamp = '<div class="stamp seal seal-ok" style="--rot:' + rots[i] + '"><span>Sellada<span class="sub">✓</span></span></div>';
+          else if (status.key === "turb") stamp = '<div class="stamp rect seal-gold" style="--rot:' + rots[i] + '"><span>Sellada<span class="sub">con ligera turbulencia</span></span></div>';
+          else if (status.key === "lost") stamp = '<div class="stamp rect severe" style="--rot:' + rots[i] + '">Turbulencia severa</div>';
+          else stamp = '<div class="stamp rect inc" style="--rot:-6deg">Incompleto</div>';
+          html += '<div class="fstep' + (i === 4 ? " wide" : "") + (sec.eliminated ? " lost" : "") + '">' +
+            '<div class="fstep-top"><div class="num">' + (i + 1) + '</div>' +
+            '<div class="fstep-icon">' + STEP_ICONS[i] + '</div>' +
+            '<h4>' + st.name + '<span class="verb">«' + st.verb + '»</span></h4></div>' +
+            '<p class="fstep-desc">' + st.desc + '</p>' +
+            '<div class="fstep-foot"><div>' +
+            '<div class="taches-line">Taches: ' + taches + '</div></div>' +
+            '<div class="fstep-stampzone">' + stamp + '</div></div></div>';
+        });
+        html += '</div>';
+        html += '<div class="flyer-reg"><div class="flyer-reg-head">Mi registro en 3 líneas</div>' +
+                '<div class="flyer-reg-row"><b>¿Qué pasó?</b>' + esc(G.reg.paso || "— sin registrar —") + '</div>' +
+                '<div class="flyer-reg-row"><b>¿Qué hicimos?</b>' + esc(G.reg.hicimos || "— sin registrar —") + '</div>' +
+                '<div class="flyer-reg-row"><b>¿Qué queda pendiente?</b>' + esc(G.reg.pendiente || "— sin registrar —") + '</div></div>';
+        html += '<div class="flyer-foot">Paro · Miro · Decido · Reparto · Anoto<small>Cada persona que conozcas es un ser humano, no un trámite. Lo que define a una persona es cómo hace sentir a los demás.</small></div>';
+        html += '<div class="flyer-watermark"><span class="wm-main">Elaboró: Maestro Miguel Valdez · <a href="https://www.linkedin.com/in/miguelvaldez-" target="_blank" rel="noopener">LinkedIn: Miguel Valdez</a></span><span class="wm-sub"><a href="https://salvadorfinanciero.com" target="_blank" rel="noopener">salvadorfinanciero.com</a> · <a href="https://www.instagram.com/miguelvaldez.mx" target="_blank" rel="noopener">@miguelvaldez.mx</a></span></div>';
+        $("flyer").innerHTML = html;
+      }
+
+      /* ---------- Canvas PNG download ---------- */
+      function wrapLines(ctx, text, maxW) {
+        var words = String(text).split(/\s+/), lines = [], cur = "";
+        words.forEach(function (w) {
+          var test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        });
+        if (cur) lines.push(cur);
+        return lines;
+      }
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /* Triángulo de advertencia vectorial para el canvas (sustituye al
+         carácter ⚠, que en el PNG salía como emoji de color) */
+      function drawWarnCanvas(ctx, cx, cy, r) {
+        ctx.save();
+        ctx.fillStyle = "#d92b2b";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r * 1.08, cy + r * 0.82);
+        ctx.lineTo(cx - r * 1.08, cy + r * 0.82);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 " + Math.round(r * 1.3) + "px 'Barlow', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", cx, cy + r * 0.66);
+        ctx.restore();
+        ctx.textAlign = "left";
+      }
+      /* Sellos LIMPIOS en canvas, igual que en pantalla: trazo uniforme,
+         color plano, sin grano ni bordes irregulares; rotación leve */
+      function drawCanvasStamp(ctx, status, seed, cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        var rots = [-0.17, -0.14, -0.19, -0.16, -0.17];
+        ctx.rotate(rots[(seed - 1) % 5]);
+        ctx.textAlign = "center";
+        if (status.key === "ok") {
+          ctx.strokeStyle = "#146c3e"; ctx.fillStyle = "#146c3e";
+          ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(0, 0, 57, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+          ctx.font = "27px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText("SELLADA", 0, -2);
+          ctx.font = "22px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText("✓", 0, 26);
+        } else if (status.key === "turb") {
+          ctx.strokeStyle = "#a87e00"; ctx.fillStyle = "#a87e00"; ctx.lineWidth = 3.2;
+          roundRect(ctx, -106, -42, 212, 84, 12); ctx.stroke();
+          ctx.font = "25px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText("SELLADA", 0, -8);
+          ctx.font = "15px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText("CON LIGERA TURBULENCIA", 0, 17);
+        } else if (status.key === "lost") {
+          ctx.strokeStyle = "#c01f1f"; ctx.fillStyle = "#c01f1f"; ctx.lineWidth = 3.4;
+          roundRect(ctx, -104, -39, 208, 78, 12); ctx.stroke();
+          ctx.font = "28px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText("TURBULENCIA", 0, -4);
+          ctx.fillText("SEVERA", 0, 26);
+        } else {
+          /* Incompleto: etiqueta GRIS neutra, simple y discreta */
+          ctx.strokeStyle = "#9db0c2"; ctx.fillStyle = "#71869a"; ctx.lineWidth = 2.2;
+          roundRect(ctx, -84, -25, 168, 50, 8); ctx.stroke();
+          ctx.font = "600 23px 'Barlow Condensed', sans-serif";
+          ctx.fillText("INCOMPLETO", 0, 8);
+        }
+        ctx.restore();
+        ctx.textAlign = "left";
+      }
+
+      function downloadFlyer() {
+        /* ===== SAFETY CARD: retícula de paneles, MISMO diseño que el
+           flyer en pantalla. Todo se MIDE primero con el contenido real
+           (descripción envuelta, registro) y cada panel
+           reserva su zona de sello al pie: ningún texto comparte
+           espacio con otro, así que nada se encima jamás. ===== */
+        var W = 1080, M = 48, CW = W - 2 * M, GAP = 20;
+        var COLW = (CW - GAP) / 2, FOOTER_H = 224, HEAD_H = 214;
+        var meas = document.createElement("canvas").getContext("2d");
+        function stampZoneH(status) {
+          return status.key === "ok" ? 128 : status.key === "turb" ? 100 : status.key === "lost" ? 94 : 66;
+        }
+        /* --- Medición: membrete de datos (3 filas) --- */
+        var metaRows = [
+          { label: "Tripulante:", value: G.name || "Sin nombre" },
+          { label: "Destino:", value: G.dest.name + " — " + G.dest.sub },
+          { label: "Vuelo:", value: "De pasajeros a tripulación" }
+        ].map(function (row) {
+          meas.font = "700 29px 'Barlow', sans-serif";
+          var lw = meas.measureText(row.label + " ").width;
+          meas.font = "400 29px 'Barlow', sans-serif";
+          var lines = wrapLines(meas, row.value, CW - 28 - lw);
+          return { label: row.label, lw: lw, lines: lines, h: lines.length * 37 + 18 };
+        });
+        var metaH = metaRows.reduce(function (a, r) { return a + r.h; }, 0);
+        /* --- Medición: situación --- */
+        meas.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        var sitTitleLines = wrapLines(meas, "MI TURBULENCIA: " + G.sit.titulo.toUpperCase(), CW - 120);
+        meas.font = "400 29px 'Barlow', sans-serif";
+        var sitLines = wrapLines(meas, G.sit.texto, CW - 56);
+        var sitH = 14 + 14 + sitTitleLines.length * 46 + 8 + sitLines.length * 38 + 18;
+        /* --- Medición: paneles de la retícula --- */
+        var panelData = STEPS.map(function (st, i) {
+          var sec = G.sections[i];
+          var status = sectionStatus(sec);
+          var wide = i === 4;
+          var textW = (wide ? CW : COLW) - 44;
+          meas.font = "400 26px 'Barlow', sans-serif";
+          var dLines = wrapLines(meas, st.desc, textW);
+          var h = 20 + 76 + 14 + dLines.length * 33;
+          h += 12 + 30 + 12 + stampZoneH(status) + 18;
+          return { dLines: dLines, status: status, h: h };
+        });
+        var rowH = [Math.max(panelData[0].h, panelData[1].h), Math.max(panelData[2].h, panelData[3].h), panelData[4].h];
+        /* --- Medición: registro en 3 líneas (bloque propio) --- */
+        var regRows = [["¿Qué pasó?", G.reg.paso], ["¿Qué hicimos?", G.reg.hicimos], ["¿Qué queda pendiente?", G.reg.pendiente]].map(function (row) {
+          meas.font = "400 28px 'Barlow', sans-serif";
+          var lines = wrapLines(meas, row[1] || "— sin registrar —", CW - 56);
+          return { label: row[0], lines: lines, h: 12 + 32 + 4 + lines.length * 36 + 12 };
+        });
+        var regH = 58 + regRows.reduce(function (a, r) { return a + r.h; }, 0) + 8;
+        /* --- Altura total exacta --- */
+        var contentH = HEAD_H + 20 + metaH + 18 + sitH + 22 +
+          rowH[0] + GAP + rowH[1] + GAP + rowH[2] + 22 + regH + 26;
+        var H = contentH + FOOTER_H;
+        /* --- Dibujo --- */
+        var cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        /* Membrete grande de safety card */
+        ctx.fillStyle = "#10365c"; ctx.fillRect(0, 0, W, 200);
+        ctx.fillStyle = "#d92b2b"; ctx.fillRect(0, 200, W, 14);
+        ctx.save();
+        ctx.translate(46, 48); ctx.scale(4.6, 4.6);
+        ctx.fillStyle = "#f2a81d";
+        ctx.fill(new Path2D(PLANE_PATH));
+        ctx.restore();
+        ctx.fillStyle = "#ffffff";
+        var headSize = 59;
+        ctx.font = headSize + "px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        while (headSize > 40 && ctx.measureText("TARJETA DE EMERGENCIA DEL RESPONSABLE").width > W - 182 - 24) {
+          headSize -= 2;
+          ctx.font = headSize + "px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        }
+        ctx.fillText("TARJETA DE EMERGENCIA DEL RESPONSABLE", 182, 104);
+        ctx.font = "600 30px 'Barlow', sans-serif"; ctx.fillStyle = "#c8dcee";
+        ctx.fillText("DOCUMENTO DE TRIPULACIÓN · LIDERAZGO EOE · LA SALLE", 182, 156);
+        var y = HEAD_H + 20;
+        /* Banda de datos del vuelo: caja con filas alternadas */
+        ctx.fillStyle = "#ffffff"; roundRect(ctx, M, y, CW, metaH, 12); ctx.fill();
+        var my = y;
+        metaRows.forEach(function (r, ri) {
+          if (ri % 2 === 0) { ctx.fillStyle = "#f2f7fc"; ctx.fillRect(M + 3, my + (ri === 0 ? 3 : 0), CW - 6, r.h - (ri === 0 ? 3 : 0)); }
+          ctx.font = "700 29px 'Barlow', sans-serif"; ctx.fillStyle = "#10365c";
+          ctx.fillText(r.label, M + 14, my + 37);
+          ctx.font = "400 29px 'Barlow', sans-serif"; ctx.fillStyle = "#14273c";
+          r.lines.forEach(function (ln, k) { ctx.fillText(ln, M + 14 + (k === 0 ? r.lw : 0), my + 37 + k * 37); });
+          my += r.h;
+          if (ri < metaRows.length - 1) {
+            ctx.strokeStyle = "#b9cadd"; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+            ctx.beginPath(); ctx.moveTo(M + 14, my); ctx.lineTo(M + CW - 14, my); ctx.stroke(); ctx.setLineDash([]);
+          }
+        });
+        ctx.strokeStyle = "#10365c"; ctx.lineWidth = 3; roundRect(ctx, M, y, CW, metaH, 12); ctx.stroke();
+        y += metaH + 18;
+        /* Panel de turbulencia con franja roja de alerta */
+        ctx.fillStyle = "#eef3f9"; roundRect(ctx, M, y, CW, sitH, 14); ctx.fill();
+        ctx.save(); roundRect(ctx, M, y, CW, sitH, 14); ctx.clip();
+        ctx.fillStyle = "#d92b2b"; ctx.fillRect(M, y, CW, 14);
+        ctx.restore();
+        ctx.strokeStyle = "#b9cadd"; ctx.lineWidth = 2; roundRect(ctx, M, y, CW, sitH, 14); ctx.stroke();
+        var sy = y + 14 + 14;
+        drawWarnCanvas(ctx, M + 30, sy + 16, 15);
+        ctx.fillStyle = "#10365c"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        sitTitleLines.forEach(function (ln, k) { ctx.fillText(ln, M + 56, sy + 30 + k * 46); });
+        sy += sitTitleLines.length * 46 + 8;
+        ctx.font = "400 29px 'Barlow', sans-serif"; ctx.fillStyle = "#14273c";
+        sitLines.forEach(function (ln) { ctx.fillText(ln, M + 28, sy + 28); sy += 38; });
+        y += sitH + 22;
+        /* Retícula de paneles: 1–2, 3–4 y el 5 a lo ancho */
+        function drawPanel(i, px, py, pw, ph) {
+          var st = STEPS[i], sec = G.sections[i], pd = panelData[i];
+          ctx.fillStyle = "#ffffff"; roundRect(ctx, px, py, pw, ph, 14); ctx.fill();
+          ctx.strokeStyle = sec.eliminated ? "#d92b2b" : "#c3d2e2"; ctx.lineWidth = 3; roundRect(ctx, px, py, pw, ph, 14); ctx.stroke();
+          /* Número GRANDE + pictograma protagonista */
+          ctx.fillStyle = "#10365c"; roundRect(ctx, px + 20, py + 20, 76, 76, 12); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.font = "54px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.textAlign = "center"; ctx.fillText(String(i + 1), px + 58, py + 76); ctx.textAlign = "left";
+          ctx.fillStyle = "#eaf2fa"; roundRect(ctx, px + 108, py + 20, 76, 76, 12); ctx.fill();
+          if (i === 2) {
+            ctx.fillStyle = "#14273c"; roundRect(ctx, px + 130, py + 28, 32, 60, 8); ctx.fill();
+            [["#d92b2b", 40], ["#f2a81d", 58], ["#178a52", 76]].forEach(function (L) {
+              ctx.fillStyle = L[0]; ctx.beginPath(); ctx.arc(px + 146, py + L[1], 8, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(px + 143, py + L[1] - 3, 2.4, 0, Math.PI * 2); ctx.fill();
+            });
+          } else {
+            ctx.save();
+            ctx.translate(px + 118, py + 30); ctx.scale(2.33, 2.33);
+            ctx.strokeStyle = "#10365c"; ctx.lineWidth = 0.85; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.stroke(new Path2D(STEP_PATHS[i]));
+            ctx.restore();
+          }
+          /* Nombre del paso EN GRANDE y su verbo en rojo */
+          ctx.fillStyle = "#10365c"; ctx.font = "47px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText(st.name.toUpperCase(), px + 200, py + 56);
+          ctx.fillStyle = "#d92b2b"; ctx.font = "31px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.fillText("«" + st.verb.toUpperCase() + "»", px + 200, py + 90);
+          var cy = py + 20 + 76 + 14;
+          ctx.font = "400 26px 'Barlow', sans-serif"; ctx.fillStyle = "#3c546e";
+          pd.dLines.forEach(function (ln) { ctx.fillText(ln, px + 22, cy + 25); cy += 33; });
+          cy += 12;
+          /* Conteo de taches, siempre en su propio renglón */
+          ctx.font = "700 24px 'Barlow', sans-serif"; ctx.fillStyle = "#5a7189";
+          ctx.fillText("Taches:", px + 22, cy + 24);
+          var tw = ctx.measureText("Taches: ").width;
+          if (sec.strikes === 0) { ctx.fillText("sin taches", px + 22 + tw, cy + 24); }
+          else {
+            ctx.fillStyle = "#d92b2b";
+            ctx.fillText("✗".repeat(sec.strikes) + "  " + sec.strikes + (sec.strikes === 1 ? " tache" : " taches"), px + 22 + tw, cy + 24);
+          }
+          cy += 30 + 12;
+          /* Zona del sello: separada por línea punteada, espacio reservado */
+          ctx.strokeStyle = "#d5dde6"; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+          ctx.beginPath(); ctx.moveTo(px + 22, cy); ctx.lineTo(px + pw - 22, cy); ctx.stroke(); ctx.setLineDash([]);
+          drawCanvasStamp(ctx, pd.status, i + 1, px + pw / 2, cy + 12 + stampZoneH(pd.status) / 2);
+        }
+        drawPanel(0, M, y, COLW, rowH[0]);
+        drawPanel(1, M + COLW + GAP, y, COLW, rowH[0]);
+        y += rowH[0] + GAP;
+        drawPanel(2, M, y, COLW, rowH[1]);
+        drawPanel(3, M + COLW + GAP, y, COLW, rowH[1]);
+        y += rowH[1] + GAP;
+        drawPanel(4, M, y, CW, rowH[2]);
+        y += rowH[2] + 22;
+        /* Registro en 3 líneas: bloque propio con membrete, título
+           claramente separado de la caja del paso 5 */
+        ctx.fillStyle = "#ffffff"; roundRect(ctx, M, y, CW, regH, 12); ctx.fill();
+        ctx.save(); roundRect(ctx, M, y, CW, regH, 12); ctx.clip();
+        ctx.fillStyle = "#10365c"; ctx.fillRect(M, y, CW, 58);
+        ctx.restore();
+        ctx.strokeStyle = "#10365c"; ctx.lineWidth = 3; roundRect(ctx, M, y, CW, regH, 12); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        ctx.fillText("MI REGISTRO EN 3 LÍNEAS", M + 24, y + 42);
+        var ry = y + 58;
+        regRows.forEach(function (r, ri) {
+          ctx.font = "700 26px 'Barlow Condensed', sans-serif"; ctx.fillStyle = "#10365c";
+          ctx.fillText(r.label.toUpperCase(), M + 28, ry + 12 + 26);
+          ctx.font = "400 28px 'Barlow', sans-serif"; ctx.fillStyle = "#14273c";
+          r.lines.forEach(function (ln, k) { ctx.fillText(ln, M + 28, ry + 12 + 32 + 4 + 27 + k * 36); });
+          ry += r.h;
+          if (ri < regRows.length - 1) {
+            ctx.strokeStyle = "#b9cadd"; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+            ctx.beginPath(); ctx.moveTo(M + 28, ry); ctx.lineTo(M + CW - 28, ry); ctx.stroke(); ctx.setLineDash([]);
+          }
+        });
+        /* Pie + marca de agua sutil */
+        ctx.fillStyle = "#10365c"; ctx.fillRect(0, H - FOOTER_H, W, FOOTER_H);
+        ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 4; ctx.setLineDash([16, 11]);
+        ctx.beginPath(); ctx.moveTo(0, H - FOOTER_H); ctx.lineTo(W, H - FOOTER_H); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+        ctx.font = "50px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        ctx.fillText("PARO · MIRO · DECIDO · REPARTO · ANOTO", W / 2, H - FOOTER_H + 66);
+        ctx.font = "400 25px 'Barlow', sans-serif"; ctx.fillStyle = "#c8dcee";
+        ctx.fillText("Lo que define a una persona es cómo hace sentir a los demás.", W / 2, H - FOOTER_H + 106);
+        /* Marca de agua en el PNG: muy chiquita y tenue, dos renglones */
+        ctx.font = "700 21px 'Barlow', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.38)";
+        ctx.fillText("Elaboró: Maestro Miguel Valdez · LinkedIn: Miguel Valdez", W / 2, H - FOOTER_H + 158);
+        ctx.font = "600 16px 'Barlow', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.27)";
+        ctx.fillText("salvadorfinanciero.com · @miguelvaldez.mx", W / 2, H - FOOTER_H + 188);
+        ctx.textAlign = "left";
+        /* --- Entrega: vista previa en pantalla (iPhone: presión larga) + descarga --- */
+        var dataUrl = "";
+        try { dataUrl = cv.toDataURL("image/png"); } catch (e) {}
+        if (dataUrl) {
+          $("png-preview-img").src = dataUrl;
+          $("png-preview").classList.remove("hidden");
+        }
+        function attemptDownload() {
+          if (cv.toBlob) {
+            cv.toBlob(function (blob) {
+              if (!blob) return;
+              var a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = "mi-tarjeta-turbulencia.png";
+              document.body.appendChild(a); a.click();
+              setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+            }, "image/png");
+          }
+        }
+        attemptDownload();
+        setTimeout(function () {
+          var pv = $("png-preview");
+          if (pv && !pv.classList.contains("hidden")) pv.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 350);
+      }
+
+      /* ---------------- Init ---------------- */
+      var selectedDest = null;
+      var sliderState = { dragging: false, startX: 0, offset: 0, max: 0, completed: false, pointerId: null };
+      function sliderMax() {
+        var track = $("slide-track"), thumb = $("slide-thumb");
+        return Math.max(0, track.clientWidth - thumb.offsetWidth - 12);
+      }
+      function setSliderOffset(off, animate) {
+        var thumb = $("slide-thumb"), fill = $("slide-fill"), label = $("slide-label");
+        var max = sliderState.max || sliderMax();
+        var clamped = Math.max(0, Math.min(max, off));
+        sliderState.offset = clamped;
+        thumb.style.transition = animate ? "transform .28s cubic-bezier(.2,.8,.3,1)" : "none";
+        fill.style.transition = animate ? "width .28s cubic-bezier(.2,.8,.3,1)" : "none";
+        thumb.style.transform = "translateX(" + clamped + "px)";
+        fill.style.width = (clamped + 62) + "px";
+        var pct = max ? Math.round((clamped / max) * 100) : 0;
+        thumb.setAttribute("aria-valuenow", String(pct));
+        label.style.opacity = String(Math.max(0, 1 - (max ? clamped / max : 0) * 1.6));
+      }
+      function resetSlider() {
+        sliderState.dragging = false; sliderState.completed = false; sliderState.pointerId = null;
+        sliderState.max = sliderMax();
+        var thumb = $("slide-thumb");
+        thumb.classList.remove("dragging", "no-anim");
+        thumb.classList.add("idle");
+        thumb.style.transform = "";
+        $("slide-fill").style.width = "0px";
+        $("slide-label").style.opacity = "1";
+        thumb.setAttribute("aria-valuenow", "0");
+        /* re-apply via transform after clearing */
+        sliderState.offset = 0;
+      }
+      function openDestModal(dest) {
+        selectedDest = dest;
+        $("modal-icon").innerHTML = dest.icon;
+        $("modal-dest-name").textContent = dest.name;
+        $("modal-dest-sub").textContent = dest.sub;
+        $("dest-modal").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        resetSlider();
+        /* focus close for keyboard users, thumb stays reachable */
+        setTimeout(function () { try { $("slide-thumb").focus({ preventScroll: true }); } catch (e) {} }, 60);
+      }
+      function closeDestModal() {
+        if (sliderState.completed) return;
+        $("dest-modal").classList.add("hidden");
+        document.body.style.overflow = "";
+        resetSlider();
+      }
+      function startFlight() {
+        if (!selectedDest || sliderState.completed && G) return;
+        sliderState.completed = true;
+        $("dest-modal").classList.add("hidden");
+        document.body.style.overflow = "";
+        G = newGame($("input-name").value.trim(), selectedDest);
+        $("pb-icon").innerHTML = selectedDest.icon;
+        $("pb-dest").textContent = selectedDest.name;
+        $("pb-name").textContent = G.name ? "Tripulante: " + G.name : "Tripulante";
+        show("screen-game");
+        renderQuestion();
+        tick();
+        G.timerId = setInterval(tick, 200);
+      }
+      function completeSlide() {
+        var max = sliderMax();
+        sliderState.max = max;
+        setSliderOffset(max, true);
+        vibrate(40);
+        setTimeout(startFlight, 240);
+      }
+      function initSlider() {
+        var track = $("slide-track"), thumb = $("slide-thumb");
+        thumb.addEventListener("pointerdown", function (e) {
+          if (sliderState.completed) return;
+          sliderState.dragging = true;
+          sliderState.pointerId = e.pointerId;
+          sliderState.startX = e.clientX - sliderState.offset;
+          sliderState.max = sliderMax();
+          thumb.classList.remove("idle");
+          thumb.classList.add("dragging");
+          thumb.style.transition = "none";
+          try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+          e.preventDefault();
+        });
+        thumb.addEventListener("pointermove", function (e) {
+          if (!sliderState.dragging || e.pointerId !== sliderState.pointerId) return;
+          var next = e.clientX - sliderState.startX;
+          setSliderOffset(next, false);
+        });
+        function endDrag(e) {
+          if (!sliderState.dragging) return;
+          sliderState.dragging = false;
+          thumb.classList.remove("dragging");
+          var max = sliderState.max || sliderMax();
+          if (sliderState.offset >= max * 0.88 && max > 0) {
+            completeSlide();
+          } else {
+            setSliderOffset(0, true);
+            setTimeout(function () { if (!sliderState.completed) { thumb.classList.add("idle"); thumb.style.transform = ""; $("slide-fill").style.width = "0px"; $("slide-label").style.opacity = "1"; sliderState.offset = 0; } }, 290);
+          }
+        }
+        thumb.addEventListener("pointerup", endDrag);
+        thumb.addEventListener("pointercancel", endDrag);
+        /* Also allow starting drag from the track itself (forgiving on phones) */
+        track.addEventListener("pointerdown", function (e) {
+          if (e.target === thumb || sliderState.completed) return;
+          sliderState.dragging = true;
+          sliderState.pointerId = e.pointerId;
+          sliderState.max = sliderMax();
+          sliderState.startX = e.clientX - sliderState.offset;
+          thumb.classList.remove("idle"); thumb.classList.add("dragging");
+          try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        thumb.addEventListener("keydown", function (e) {
+          var max = sliderMax(); sliderState.max = max;
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault(); thumb.classList.remove("idle");
+            setSliderOffset(sliderState.offset + Math.max(24, max * 0.22), true);
+            if (sliderState.offset >= max * 0.92) completeSlide();
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault(); setSliderOffset(sliderState.offset - Math.max(24, max * 0.22), true);
+          } else if (e.key === "Enter" || e.key === " ") {
+            /* Keyboard alternative: Enter completes as an explicit confirm */
+            if (sliderState.offset >= max * 0.5) { e.preventDefault(); completeSlide(); }
+          } else if (e.key === "Escape") {
+            closeDestModal();
+          }
+        });
+        $("modal-close").addEventListener("click", closeDestModal);
+        $("dest-modal").addEventListener("click", function (e) {
+          if (e.target === $("dest-modal")) closeDestModal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !$("dest-modal").classList.contains("hidden")) closeDestModal();
+        });
+      }
+      /* ---------- Material de la sesión: PNG por tarjeta (presión larga) ---------- */
+      var MATERIAL_DATA = [
+        { file: "tarjeta-1-emergencia.png", kicker: "TARJETA 1", title: "TARJETA DE EMERGENCIA DEL RESPONSABLE", sub: "Cuando algo se sale del plan · Los 5 pasos, en el orden en que pasan las cosas", visualTitle: "TU RUTA EN LA TURBULENCIA", visualSub: "El avión no se detiene: sigues esta ruta, paso a paso, hasta aterrizar.", aria: "Tarjeta 1, tarjeta de emergencia del responsable. Mantén presionada para guardarla como imagen", items: [
+          { h: "1 · Pausa — «Paro»", b: "Respira antes de reaccionar. En caliente, todo sale peor." },
+          { h: "2 · Evalúa — «Miro»", b: "¿Qué pasa? Primero las personas. ¿Verde, amarillo o rojo?" },
+          { h: "3 · Decide — «Decido»", b: "¿Lo resolvemos o lo canalizamos? Decidir también es pedir ayuda a tiempo." },
+          { h: "4 · Delega — «Reparto»", b: "Nadie carga solo: un rol claro por persona, según lo que cada quien sabe hacer." },
+          { h: "5 · Registra — «Anoto»", b: "Qué pasó, qué hicimos, a quién avisamos y qué quedó pendiente." } ] },
+        { file: "tarjeta-2-sinergia.png", kicker: "TARJETA 2", title: "SINERGIA EN EL EQUIPO", sub: "Conoce a tu equipo · El liderazgo no es cargar: es confiar y crear más líderes", visualTitle: "NADIE VUELA SOLO", visualSub: "Cada quien aporta lo que mejor sabe hacer. Juntos, son la tripulación.", quals: ["CALMA", "OBSERVA", "CRITERIO", "CLARIDAD", "ORDEN"], aria: "Tarjeta 2, sinergia en el equipo. Mantén presionada para guardarla como imagen", items: [
+          { h: "Confía", b: "Delega de verdad: confiar es soltar, no vigilar cada paso." },
+          { h: "Escucha", b: "Cada quien ve una parte que tú no ves; escucha antes de decidir." },
+          { h: "Complementa", b: "Acomoda a cada quien donde más aporta: calma, observación, criterio, claridad y orden." },
+          { h: "Comunica", b: "Lo que no se dice, se inventa. Claro, corto y a tiempo." },
+          { h: "Responde junto", b: "En la turbulencia nadie actúa solo: el equipo entero es la tripulación." },
+          { h: "", b: "La sinergia no se memoriza: se nota en cómo el grupo hace sentir a la comunidad — tranquila, cuidada, en buenas manos." } ] },
+        { file: "tarjeta-3-herramientas.png", kicker: "TARJETA 3", title: "3 HERRAMIENTAS RÁPIDAS", sub: "Para que decidir, delegar y registrar no se te complique", visualTitle: "DECIDE, DELEGA, REGISTRA", visualSub: "Tres herramientas, una para cada momento. El semáforo manda en la primera.", aria: "Tarjeta 3, tres herramientas rápidas. Mantén presionada para guardarla como imagen", items: [
+          { h: "1 · El semáforo, para decidir", b: "" },
+          { h: "Rojo", b: "Hay riesgo o supera al equipo: se actúa y se canaliza de inmediato.", dot: "#d92b2b" },
+          { h: "Amarillo", b: "Atendemos y avisamos al encargado; si se ignora, crece.", dot: "#f2a81d" },
+          { h: "Verde", b: "Lo resolvemos en el momento, con calma.", dot: "#178a52" },
+          { h: "2 · Delegar en 1 frase", b: "Qué → Quién → Cuándo → Confirmación. Una sola frase, sin rodeos: «Tú haces esto, ahora, y me confirmas cuando quede»." },
+          { h: "3 · Registrar en 3 líneas", b: "¿Qué pasó? · ¿Qué hicimos? · ¿Qué queda pendiente? Pocas líneas, pero completo." } ] }
+      ];
+      /* ---------- Tarjetas del material EN PANTALLA ----------
+         Se construyen desde MATERIAL_DATA, la MISMA fuente de verdad
+         que alimenta el PNG de generateMaterialPNG: mismos textos,
+         mismo membrete, mismo visual plano. Lo que se ve en pantalla
+         es lo que se guarda como imagen; no hay dos versiones. */
+      var FLAT_TRAFFIC_SVG = '<svg viewBox="0 0 48 100" aria-hidden="true"><rect x="6" y="2" width="36" height="76" rx="10" fill="#14273c"/><circle cx="24" cy="17" r="9.5" fill="#d92b2b"/><circle cx="24" cy="40" r="9.5" fill="#f2a81d"/><circle cx="24" cy="63" r="9.5" fill="#178a52"/><circle cx="20.8" cy="13.8" r="2.8" fill="rgba(255,255,255,.8)"/><circle cx="20.8" cy="36.8" r="2.8" fill="rgba(255,255,255,.8)"/><circle cx="20.8" cy="59.8" r="2.8" fill="rgba(255,255,255,.8)"/><rect x="22" y="78" width="4" height="13" fill="#14273c"/><rect x="14" y="91" width="20" height="5" rx="2.5" fill="#14273c"/></svg>';
+      var PERSON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg>';
+      var WATERMARK_HTML = '<div class="flyer-watermark"><span class="wm-main">Elaboró: Maestro Miguel Valdez · <a href="https://www.linkedin.com/in/miguelvaldez-" target="_blank" rel="noopener">LinkedIn: Miguel Valdez</a></span><span class="wm-sub"><a href="https://salvadorfinanciero.com" target="_blank" rel="noopener">salvadorfinanciero.com</a> · <a href="https://www.instagram.com/miguelvaldez.mx" target="_blank" rel="noopener">@miguelvaldez.mx</a></span></div>';
+      function buildMaterialCards() {
+        var wraps = [$("material-cards-standalone")].filter(Boolean);
+        if (!wraps.length) return;
+        MATERIAL_DATA.forEach(function (D, idx) {
+          var card = document.createElement("div");
+          card.className = "mcard";
+          card.setAttribute("data-mat", String(idx));
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-label", D.aria || "");
+          var visual = "";
+          if (idx === 0) {
+            var pills = STEPS.map(function (st, k) { return "<i><b>" + (k + 1) + "</b>" + st.verb + "</i>"; }).join("");
+            visual = '<div class="mv-badge plane-badge">' + PLANE + '</div><div class="mv-copy"><b>' + D.visualTitle + '</b><span>' + D.visualSub + '</span><div class="mv-steps">' + pills + '</div></div>';
+          } else if (idx === 1) {
+            var cols = ["", "alt", "gold", "", "alt"];
+            var people = (D.quals || []).map(function (q, k) {
+              return '<figure><span class="avatar ' + cols[k] + '">' + PERSON_SVG + '</span><figcaption>' + q + '</figcaption></figure>';
+            }).join("");
+            visual = '<div class="mv-badge">' + STEP_ICONS[3] + '</div><div class="mv-copy"><b>' + D.visualTitle + '</b><span>' + D.visualSub + '</span><div class="mv-people">' + people + '</div></div>';
+          } else {
+            visual = '<div class="mv-traffic">' + FLAT_TRAFFIC_SVG + '</div><div class="mv-copy"><b>' + D.visualTitle + '</b><span>' + D.visualSub + '</span></div>';
+          }
+          /* Cuerpo en RETÍCULA de safety card, como el flyer: paneles
+             con número grande, pictograma y título en grande. El texto
+             es el de MATERIAL_DATA, COMPLETO y palabra por palabra:
+             solo cambia la distribución, jamás el contenido. */
+          var body = "";
+          if (idx === 0) {
+            body = '<div class="mpanels">' + D.items.map(function (it, k) {
+              var m = it.h.match(/^(\d+) · (.+?) — (.+)$/);
+              var nm = m ? m[2] : it.h, vb = m ? m[3] : "";
+              return '<div class="mpanel' + (k === D.items.length - 1 ? ' wide' : '') + '">' +
+                '<div class="mpanel-top"><div class="num">' + (k + 1) + '</div><div class="mpanel-icon">' + STEP_ICONS[k] + '</div></div>' +
+                '<h4>' + esc(nm) + (vb ? '<span class="verb">' + esc(vb) + '</span>' : '') + '</h4>' +
+                '<p>' + esc(it.b) + '</p></div>';
+            }).join("") + '</div>';
+          } else if (idx === 1) {
+            body = '<div class="mpanels">' + D.items.map(function (it, k) {
+              if (!it.h) return '<div class="mpanel wide mpanel-close"><p>' + esc(it.b) + '</p></div>';
+              /* «Complementa» va a lo ancho: es la palabra y el texto más
+                 largos de la tarjeta; su panel respira como el 5 del flyer */
+              return '<div class="mpanel' + (k === 2 ? ' wide' : '') + '"><h4 class="word">' + esc(it.h) + '</h4><p>' + esc(it.b) + '</p></div>';
+            }).join("") + '</div>';
+          } else {
+            var head3 = D.items[0], mh = head3.h.match(/^(\d+) · (.+)$/);
+            var dots3 = D.items.slice(1, 4).map(function (it) {
+              return '<div class="mitem dotrow"><span class="dot" style="background:' + it.dot + '"></span><p><b>' + esc(it.h) + ':</b> ' + esc(it.b) + '</p></div>';
+            }).join("");
+            var rest3 = D.items.slice(4).map(function (it) {
+              var m2 = it.h.match(/^(\d+) · (.+)$/);
+              /* Herramientas B y C a lo ancho, como los paneles A/B/C de
+                 la tarjeta de la exposición: títulos largos sin apretar */
+              return '<div class="mpanel wide">' +
+                '<div class="mpanel-top"><div class="num">' + (m2 ? m2[1] : '') + '</div></div>' +
+                '<h4>' + esc(m2 ? m2[2] : it.h) + '</h4><p>' + esc(it.b) + '</p></div>';
+            }).join("");
+            body = '<div class="mpanels">' +
+              '<div class="mpanel wide">' +
+                '<div class="mpanel-top"><div class="num">' + (mh ? mh[1] : '1') + '</div><div class="mpanel-icon"><span class="mv-traffic">' + FLAT_TRAFFIC_SVG + '</span></div></div>' +
+                '<h4>' + esc(mh ? mh[2] : head3.h) + '</h4>' +
+                '<div class="mpanel-dots">' + dots3 + '</div></div>' +
+              rest3 + '</div>';
+          }
+          card.innerHTML =
+            '<div class="mcard-head"><div class="mt0">' + D.kicker + ' · LIDERAZGO EOE · LA SALLE</div><div class="mt1">' + D.title + '</div><div class="mt2">' + D.sub + '</div></div>' +
+            '<div class="mcard-visual">' + visual + '</div>' +
+            body +
+            WATERMARK_HTML;
+          /* Las tarjetas viven SOLO en la ventana aparte del material:
+             se abre igual desde la cortinilla y desde la pantalla final,
+             nunca incrustadas en la página */
+          wraps.forEach(function (w) { w.appendChild(card); });
+        });
+      }
+      /* ---------- Ventana aparte del material ---------- */
+      function openMaterialOverlay() {
+        var ov = $("material-overlay");
+        if (!ov) return;
+        ov.classList.remove("hidden");
+        ov.scrollTop = 0;
+        document.body.style.overflow = "hidden";
+        setTimeout(function () { try { $("material-overlay-close").focus({ preventScroll: true }); } catch (e) {} }, 60);
+      }
+      function closeMaterialOverlay() {
+        var ov = $("material-overlay");
+        if (!ov) return;
+        ov.classList.add("hidden");
+        /* Si se cerró desde la cortinilla, el bloqueo de scroll de la
+           intro sigue mandando; si no, se libera el body */
+        if (!document.body.classList.contains("intro-locked")) document.body.style.overflow = "";
+      }
+      function drawTrafficCanvas(ctx, x, y, s) {
+        ctx.save();
+        ctx.fillStyle = "#14273c"; roundRect(ctx, x, y, 54 * s, 118 * s, 14 * s); ctx.fill();
+        ctx.strokeStyle = "#060d16"; ctx.lineWidth = 2; roundRect(ctx, x, y, 54 * s, 118 * s, 14 * s); ctx.stroke();
+        [["#d92b2b", 20], ["#f2a81d", 59], ["#178a52", 98]].forEach(function (L) {
+          ctx.fillStyle = L[0]; ctx.beginPath(); ctx.arc(x + 27 * s, y + L[1] * s, 14 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(x + 22 * s, y + (L[1] - 5) * s, 4.5 * s, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = "#14273c"; ctx.fillRect(x + 23 * s, y + 118 * s, 8 * s, 26 * s);
+        roundRect(ctx, x + 10 * s, y + 144 * s, 34 * s, 7 * s, 3 * s); ctx.fill();
+        ctx.restore();
+      }
+      function drawMaterialWatermark(ctx, W, y) {
+        ctx.fillStyle = "#f7fafc"; ctx.fillRect(0, y, W, 104);
+        ctx.strokeStyle = "rgba(226,234,242,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.font = "700 21px 'Barlow', sans-serif"; ctx.fillStyle = "rgba(16,54,92,.40)";
+        ctx.fillText("Elaboró: Maestro Miguel Valdez · LinkedIn: Miguel Valdez", W / 2, y + 44);
+        ctx.font = "600 16px 'Barlow', sans-serif"; ctx.fillStyle = "rgba(16,54,92,.30)";
+        ctx.fillText("salvadorfinanciero.com · @miguelvaldez.mx", W / 2, y + 74);
+        ctx.textAlign = "left";
+      }
+      function generateMaterialPNG(idx) {
+        var D = MATERIAL_DATA[idx]; if (!D) return;
+        var W = 1080, VIS_H = 236, WM_H = 104;
+        var meas = document.createElement("canvas").getContext("2d");
+        var titleLines, subLines;
+        meas.font = "44px 'Bebas Neue', 'Barlow Condensed', sans-serif"; titleLines = wrapLines(meas, D.title, W - 96);
+        meas.font = "600 27px 'Barlow', sans-serif"; subLines = wrapLines(meas, D.sub, W - 96);
+        /* Altura del membrete = la suma EXACTA de lo que se dibuja abajo
+           (kicker 54 + aire 18 + título 50/línea + aire 14 + subtítulo
+           34/línea) + 30 de colchón bajo la última línea base: así el
+           subtítulo queda siempre por encima de la franja roja, con
+           margen visible, y nunca se monta en ella. */
+        var headH = 54 + 18 + titleLines.length * 50 + 14 + subLines.length * 34 + 30;
+        /* ===== Cuerpo en RETÍCULA de safety card, igual que en pantalla
+           y que el flyer: paneles medidos con el texto COMPLETO de
+           MATERIAL_DATA (palabra por palabra); cada panel reserva la
+           altura que su texto necesita, nada se recorta ni se encima. */
+        var PM = 48, PCW = W - 2 * PM, PGAP = 20, PCOLW = (PCW - PGAP) / 2;
+        function bodyLines(text, w) { meas.font = "400 27px 'Barlow', sans-serif"; return wrapLines(meas, text, w); }
+        function titleLines40(text, w) { meas.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif"; return wrapLines(meas, text.toUpperCase(), w); }
+        var panelRows = []; /* filas de paneles: {h, panels:[{x,w,spec}]} */
+        if (idx === 0) {
+          var specs0 = D.items.map(function (it, k) {
+            var m = it.h.match(/^(\d+) · (.+?) — (.+)$/);
+            var wide = k === D.items.length - 1;
+            var pw = wide ? PCW : PCOLW;
+            var tl = titleLines40(m ? m[2] : it.h, pw - 190);
+            var bl = bodyLines(it.b, pw - 40);
+            return { kind: "step", n: k + 1, icon: k, name: m ? m[2] : it.h, verb: m ? m[3] : "", tl: tl, bl: bl, wide: wide,
+                     h: 104 + Math.max(0, tl.length - 2) * 44 + bl.length * 35 + 18 };
+          });
+          panelRows.push({ h: Math.max(specs0[0].h, specs0[1].h), panels: [{ x: PM, w: PCOLW, spec: specs0[0] }, { x: PM + PCOLW + PGAP, w: PCOLW, spec: specs0[1] }] });
+          panelRows.push({ h: Math.max(specs0[2].h, specs0[3].h), panels: [{ x: PM, w: PCOLW, spec: specs0[2] }, { x: PM + PCOLW + PGAP, w: PCOLW, spec: specs0[3] }] });
+          panelRows.push({ h: specs0[4].h, panels: [{ x: PM, w: PCW, spec: specs0[4] }] });
+        } else if (idx === 1) {
+          var specs1 = D.items.map(function (it, k) {
+            if (!it.h) {
+              meas.font = "600 27px 'Barlow', sans-serif"; var blc = wrapLines(meas, it.b, PCW - 44);
+              return { kind: "close", bl: blc, wide: true, h: 20 + blc.length * 35 + 20 };
+            }
+            /* «Complementa» (índice 2) a lo ancho, igual que en pantalla */
+            var wide1 = k === 2;
+            var bl = bodyLines(it.b, (wide1 ? PCW : PCOLW) - 40);
+            return { kind: "word", word: it.h, bl: bl, wide: wide1, h: 84 + bl.length * 35 + 16 };
+          });
+          panelRows.push({ h: Math.max(specs1[0].h, specs1[1].h), panels: [{ x: PM, w: PCOLW, spec: specs1[0] }, { x: PM + PCOLW + PGAP, w: PCOLW, spec: specs1[1] }] });
+          panelRows.push({ h: specs1[2].h, panels: [{ x: PM, w: PCW, spec: specs1[2] }] });
+          panelRows.push({ h: Math.max(specs1[3].h, specs1[4].h), panels: [{ x: PM, w: PCOLW, spec: specs1[3] }, { x: PM + PCOLW + PGAP, w: PCOLW, spec: specs1[4] }] });
+          panelRows.push({ h: specs1[5].h, panels: [{ x: PM, w: PCW, spec: specs1[5] }] });
+        } else {
+          var head3 = D.items[0], mh3 = head3.h.match(/^(\d+) · (.+)$/);
+          var dotSpecs = D.items.slice(1, 4).map(function (it) {
+            meas.font = "700 28px 'Barlow', sans-serif"; var lw = meas.measureText(it.h + ": ").width;
+            meas.font = "400 28px 'Barlow', sans-serif";
+            var bl = wrapLines(meas, it.b, PCW - 40 - 34 - lw);
+            return { it: it, lw: lw, bl: bl, h: Math.max(36, bl.length * 36) + 12 };
+          });
+          var dotsH = dotSpecs.reduce(function (a, r) { return a + r.h; }, 0);
+          var specA = { kind: "semaforo", n: mh3 ? mh3[1] : "1", name: mh3 ? mh3[2] : head3.h, dots: dotSpecs, wide: true, h: 104 + dotsH + 16 };
+          var specsBC = D.items.slice(4).map(function (it) {
+            var m2 = it.h.match(/^(\d+) · (.+)$/);
+            /* B y C a lo ancho también en el PNG, como en pantalla */
+            var tl = titleLines40(m2 ? m2[2] : it.h, PCW - 40);
+            var bl = bodyLines(it.b, PCW - 40);
+            return { kind: "tool", n: m2 ? m2[1] : "", tl: tl, bl: bl, wide: true,
+                     h: 18 + 58 + 10 + tl.length * 44 + 6 + bl.length * 35 + 16 };
+          });
+          panelRows.push({ h: specA.h, panels: [{ x: PM, w: PCW, spec: specA }] });
+          panelRows.push({ h: specsBC[0].h, panels: [{ x: PM, w: PCW, spec: specsBC[0] }] });
+          panelRows.push({ h: specsBC[1].h, panels: [{ x: PM, w: PCW, spec: specsBC[1] }] });
+        }
+        var panelsH = panelRows.reduce(function (a, r) { return a + r.h; }, 0) + (panelRows.length - 1) * PGAP;
+        var H = headH + 12 + VIS_H + 20 + panelsH + 22 + WM_H;
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#10365c"; ctx.fillRect(0, 0, W, headH);
+        ctx.fillStyle = "#d92b2b"; ctx.fillRect(0, headH, W, 12);
+        var y = 54;
+        ctx.fillStyle = "#f2a81d"; ctx.font = "700 24px 'Barlow Condensed', sans-serif"; ctx.fillText(D.kicker + " · LIDERAZGO EOE · LA SALLE", 48, y); y += 18;
+        ctx.fillStyle = "#ffffff"; ctx.font = "44px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+        titleLines.forEach(function (ln) { y += 50; ctx.fillText(ln, 48, y); });
+        y += 14; ctx.font = "600 27px 'Barlow', sans-serif"; ctx.fillStyle = "#c8dcee";
+        subLines.forEach(function (ln) { y += 34; ctx.fillText(ln, 48, y); });
+        var vy = headH + 12;
+        ctx.fillStyle = "#eaf2fa"; ctx.fillRect(0, vy, W, VIS_H);
+        if (idx === 2) {
+          drawTrafficCanvas(ctx, 64, vy + 34, 1.15);
+          ctx.fillStyle = "#10365c"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif"; ctx.fillText(D.visualTitle, 190, vy + 92);
+          ctx.font = "400 27px 'Barlow', sans-serif"; ctx.fillStyle = "#3d5a78";
+          wrapLines(ctx, D.visualSub, W - 240).forEach(function (ln, k) { ctx.fillText(ln, 190, vy + 132 + k * 34); });
+        } else {
+          ctx.fillStyle = idx === 0 ? "#d92b2b" : "#10365c"; roundRect(ctx, 48, vy + 42, 148, 148, 26); ctx.fill();
+          if (idx === 0) {
+            /* Avión vectorial (Path2D), igual que en pantalla: nada de emoji */
+            ctx.save(); ctx.translate(66, vy + 60); ctx.scale(4.6, 4.6);
+            ctx.fillStyle = "#ffffff"; ctx.fill(new Path2D(PLANE_PATH)); ctx.restore();
+          } else {
+            /* Ícono de equipo en trazo de línea, el mismo de pantalla */
+            ctx.save(); ctx.translate(70, vy + 64); ctx.scale(4.3, 4.3);
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 0.9; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.stroke(new Path2D(STEP_PATHS[3])); ctx.restore();
+          }
+          ctx.fillStyle = "#10365c"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif"; ctx.fillText(D.visualTitle, 228, vy + 92);
+          ctx.font = "400 27px 'Barlow', sans-serif"; ctx.fillStyle = "#3d5a78";
+          wrapLines(ctx, D.visualSub, W - 276).forEach(function (ln, k) { ctx.fillText(ln, 228, vy + 132 + k * 34); });
+          if (idx === 0) {
+            var verbs = ["PARO", "MIRO", "DECIDO", "REPARTO", "ANOTO"];
+            verbs.forEach(function (v, k) {
+              var px = 228 + k * 158;
+              ctx.fillStyle = "#ffffff"; roundRect(ctx, px, vy + 182, 142, 38, 19); ctx.fill();
+              ctx.strokeStyle = "#c9dcee"; ctx.lineWidth = 2; roundRect(ctx, px, vy + 182, 142, 38, 19); ctx.stroke();
+              ctx.fillStyle = "#10365c"; ctx.font = "700 21px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center"; ctx.fillText((k + 1) + " " + v, px + 71, vy + 208); ctx.textAlign = "left";
+            });
+          }
+          if (idx === 1) {
+            var quals = ["CALMA", "OBSERVA", "CRITERIO", "CLARIDAD", "ORDEN"], cols = ["#10365c", "#d92b2b", "#d98d00", "#10365c", "#d92b2b"];
+            quals.forEach(function (q2, k) {
+              var cx = 268 + k * 158;
+              ctx.fillStyle = cols[k]; ctx.beginPath(); ctx.arc(cx, vy + 196, 24, 0, Math.PI * 2); ctx.fill();
+              /* Persona en trazo de línea dentro del círculo, como en pantalla */
+              ctx.save(); ctx.translate(cx - 19, vy + 180); ctx.scale(1.6, 1.6);
+              ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+              ctx.stroke(new Path2D("M12 11.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"));
+              ctx.restore();
+              ctx.textAlign = "center";
+              ctx.fillStyle = "#3d5a78"; ctx.font = "700 17px 'Barlow Condensed', sans-serif"; ctx.fillText(q2, cx, vy + 232); ctx.textAlign = "left";
+            });
+          }
+        }
+        /* --- Dibujo de la retícula de paneles --- */
+        function drawPanelBox(px, py, pw, ph, fill) {
+          ctx.fillStyle = fill || "#ffffff"; roundRect(ctx, px, py, pw, ph, 14); ctx.fill();
+          ctx.strokeStyle = "#c3d2e2"; ctx.lineWidth = 3; roundRect(ctx, px, py, pw, ph, 14); ctx.stroke();
+        }
+        function drawNumBox(px, py, n, size) {
+          ctx.fillStyle = "#10365c"; roundRect(ctx, px, py, size, size, 11); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.font = Math.round(size * 0.68) + "px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+          ctx.textAlign = "center"; ctx.fillText(String(n), px + size / 2, py + size * 0.74); ctx.textAlign = "left";
+        }
+        function drawPanel(spec, px, py, pw, ph) {
+          if (spec.kind === "close") {
+            drawPanelBox(px, py, pw, ph, "#eef3f9");
+            ctx.font = "600 27px 'Barlow', sans-serif"; ctx.fillStyle = "#10365c";
+            spec.bl.forEach(function (ln, k) { ctx.fillText(ln, px + 22, py + 20 + 27 + k * 35); });
+            return;
+          }
+          drawPanelBox(px, py, pw, ph);
+          if (spec.kind === "step") {
+            drawNumBox(px + 18, py + 18, spec.n, 64);
+            ctx.fillStyle = "#eaf2fa"; roundRect(ctx, px + 94, py + 18, 64, 64, 11); ctx.fill();
+            ctx.save(); ctx.translate(px + 102, py + 26); ctx.scale(2, 2);
+            ctx.strokeStyle = "#10365c"; ctx.lineWidth = 0.95; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.stroke(new Path2D(STEP_PATHS[spec.icon])); ctx.restore();
+            ctx.fillStyle = "#10365c"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+            ctx.fillText(spec.name.toUpperCase(), px + 174, py + 52);
+            ctx.fillStyle = "#d92b2b"; ctx.font = "27px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+            ctx.fillText(spec.verb.toUpperCase(), px + 174, py + 86);
+            var by = py + 104;
+            ctx.font = "400 27px 'Barlow', sans-serif"; ctx.fillStyle = "#33506d";
+            spec.bl.forEach(function (ln) { by += 27; ctx.fillText(ln, px + 20, by); by += 8; });
+          } else if (spec.kind === "word") {
+            ctx.fillStyle = "#10365c"; ctx.font = "44px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+            ctx.fillText(spec.word.toUpperCase(), px + 20, py + 52);
+            ctx.fillStyle = "#d92b2b"; ctx.fillRect(px + 20, py + 64, 54, 5);
+            var wy = py + 84;
+            ctx.font = "400 27px 'Barlow', sans-serif"; ctx.fillStyle = "#33506d";
+            spec.bl.forEach(function (ln) { wy += 27; ctx.fillText(ln, px + 20, wy); wy += 8; });
+          } else if (spec.kind === "semaforo") {
+            drawNumBox(px + 18, py + 18, spec.n, 64);
+            ctx.fillStyle = "#10365c"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+            ctx.fillText(spec.name.toUpperCase(), px + 98, py + 60);
+            var dy = py + 104;
+            spec.dots.forEach(function (r) {
+              ctx.fillStyle = r.it.dot; ctx.beginPath(); ctx.arc(px + 31, dy + 19, 11, 0, Math.PI * 2); ctx.fill();
+              ctx.font = "700 28px 'Barlow', sans-serif"; ctx.fillStyle = "#10365c";
+              ctx.fillText(r.it.h + ":", px + 54, dy + 28);
+              ctx.font = "400 28px 'Barlow', sans-serif"; ctx.fillStyle = "#14273c";
+              r.bl.forEach(function (ln, k) { ctx.fillText(ln, px + 54 + (k === 0 ? r.lw : 0), dy + 28 + k * 36); });
+              dy += r.h;
+            });
+          } else if (spec.kind === "tool") {
+            drawNumBox(px + 18, py + 18, spec.n, 58);
+            ctx.fillStyle = "#10365c"; ctx.font = "40px 'Bebas Neue', 'Barlow Condensed', sans-serif";
+            var ty = py + 18 + 58 + 10;
+            spec.tl.forEach(function (ln) { ty += 40; ctx.fillText(ln, px + 20, ty); ty += 4; });
+            ty += 6;
+            ctx.font = "400 27px 'Barlow', sans-serif"; ctx.fillStyle = "#33506d";
+            spec.bl.forEach(function (ln) { ty += 27; ctx.fillText(ln, px + 20, ty); ty += 8; });
+          }
+        }
+        var py2 = vy + VIS_H + 20;
+        panelRows.forEach(function (row) {
+          row.panels.forEach(function (p) { drawPanel(p.spec, p.x, py2, p.w, row.h); });
+          py2 += row.h + PGAP;
+        });
+        drawMaterialWatermark(ctx, W, H - WM_H);
+        var dataUrl = ""; try { dataUrl = cv.toDataURL("image/png"); } catch (e) {}
+        if (dataUrl) { $("mat-modal-img").src = dataUrl; $("mat-modal").classList.remove("hidden"); document.body.style.overflow = "hidden"; }
+        if (cv.toBlob) cv.toBlob(function (blob) {
+          if (!blob) return;
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = D.file;
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+        }, "image/png");
+      }
+      function closeMatModal() {
+        $("mat-modal").classList.add("hidden");
+        var ov = $("material-overlay");
+        if (!(ov && !ov.classList.contains("hidden")) && !document.body.classList.contains("intro-locked")) document.body.style.overflow = "";
+        else document.body.style.overflow = "hidden";
+      }
+      function initMaterialLongPress() {
+        document.querySelectorAll(".mcard[data-mat]").forEach(function (card) {
+          var timer = null, sx = 0, sy = 0, fired = false;
+          function cancel() { if (timer) { clearTimeout(timer); timer = null; } card.classList.remove("pressing"); }
+          card.addEventListener("pointerdown", function (e) {
+            if (e.target.closest && e.target.closest("a")) return;
+            fired = false; sx = e.clientX; sy = e.clientY; card.classList.add("pressing");
+            timer = setTimeout(function () {
+              timer = null; fired = true; card.classList.remove("pressing"); vibrate(50);
+              generateMaterialPNG(parseInt(card.getAttribute("data-mat"), 10));
+            }, 520);
+          });
+          card.addEventListener("pointermove", function (e) { if (timer && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) cancel(); });
+          ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { card.addEventListener(ev, cancel); });
+          card.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+          card.addEventListener("click", function (e) { if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+          card.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); generateMaterialPNG(parseInt(card.getAttribute("data-mat"), 10)); } });
+        });
+        $("mat-modal-close").addEventListener("click", closeMatModal);
+        $("mat-modal").addEventListener("click", function (e) { if (e.target === $("mat-modal")) closeMatModal(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("mat-modal").classList.contains("hidden")) closeMatModal(); });
+      }
+
+      (function init() {
+        document.querySelectorAll(".steps-line span").forEach(function (sp, i) {
+          sp.insertAdjacentHTML("afterbegin", STEP_ICONS[i]);
+        });
+        $("open-icon").innerHTML = STEP_ICONS[4];
+        var grid = $("dest-grid");
+        DESTINATIONS.forEach(function (d) {
+          var b = document.createElement("button");
+          b.className = "dest";
+          b.innerHTML = d.icon + "<span>" + d.name + "<small>" + d.sub + "</small></span>";
+          b.addEventListener("click", function () {
+            Array.prototype.forEach.call(grid.children, function (c) { c.classList.remove("selected"); });
+            b.classList.add("selected");
+            $("btn-start").disabled = false;
+            openDestModal(d);
+          });
+          grid.appendChild(b);
+        });
+        initSlider();
+        buildMaterialCards();
+        initMaterialLongPress();
+        /* Acceso al material desde la cortinilla: abre la ventana aparte
+           SIN iniciar el juego ni correr el temporizador */
+        var imb = $("intro-material-btn");
+        if (imb) imb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); openMaterialOverlay(); });
+        /* Acceso al material desde la pantalla final: abre LA MISMA
+           ventana aparte; al cerrarla se regresa a la pantalla final */
+        var emb = $("btn-material-end");
+        if (emb) emb.addEventListener("click", function (e) { e.preventDefault(); openMaterialOverlay(); });
+        var moc = $("material-overlay-close");
+        if (moc) moc.addEventListener("click", closeMaterialOverlay);
+        var mocb = $("material-overlay-close-bottom");
+        if (mocb) mocb.addEventListener("click", closeMaterialOverlay);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !$("material-overlay").classList.contains("hidden") && $("mat-modal").classList.contains("hidden")) closeMaterialOverlay();
+        });
+        $("btn-continue").addEventListener("click", function () { show("screen-start"); });
+        $("btn-finish").addEventListener("click", function () { finish("done"); });
+        $("btn-download").addEventListener("click", downloadFlyer);
+        $("btn-restart").addEventListener("click", function () { location.reload(); });
+      })();
+    </script>
+  </body>
+</html>
